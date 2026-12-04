@@ -1,0 +1,337 @@
+import { Link } from "react-router-dom";
+import { CtaButton, TextLink } from "@/components/Button";
+import { CtaBanner } from "@/components/CtaBanner";
+import { GalleryGrid } from "@/components/Gallery";
+import { Hero } from "@/components/Hero";
+import { ArrowUpRight, featureIcon, LeafIcon } from "@/components/Icons";
+import { Marquee } from "@/components/Marquee";
+import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
+import { PlantCard } from "@/components/PlantCard";
+import { SmartImage } from "@/components/SmartImage";
+import { features, galleryPhotos, plants, services } from "@/data/content";
+
+const featured = plants.filter((plant) => plant.featured).slice(0, 4);
+const previewServices = services.slice(0, 3);
+
+export default function HomePage() {
+  return (
+    <>
+      <Hero />
+      <Marquee />
+
+      {/* About preview */}
+      <section aria-labelledby="home-about-heading" className="relative overflow-hidden bg-cream py-20 sm:py-24 lg:py-28">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-32 top-24 h-[380px] w-[380px] rounded-full border border-forest/[0.055]"
+        />
+        <div className="container-edge relative z-10 grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-14">
+          <div className="relative lg:col-span-6">
+            <Reveal className="relative sm:pl-5">
+              <div className="overflow-hidden rounded-tl-[110px] shadow-[0_30px_70px_-50px_rgba(36,35,33,0.7)]">
+                <SmartImage
+                  src="/images/about-palm.webp"
+                  alt="Sunlit palm fronds reaching toward the glass roof of a botanical greenhouse"
+                  className="aspect-[4/5] w-full"
+                  imgClassName="transition-transform duration-[1600ms] ease-out hover:scale-[1.04]"
+                />
+              </div>
+              <Reveal
+                delay={0.15}
+                className="absolute -bottom-8 right-0 w-[42%] min-w-[140px] border-[5px] border-cream shadow-[0_24px_50px_-30px_rgba(36,35,33,0.65)] sm:-right-2"
+              >
+                <SmartImage
+                  src="/images/jade-plant.webp"
+                  alt="A glossy jade plant in a terracotta pot on a wooden table"
+                  className="aspect-[3/4] w-full"
+                />
+              </Reveal>
+              <div className="absolute left-0 top-8 flex h-16 w-16 items-center justify-center rounded-full border border-forest/10 bg-ivory shadow-md">
+                <LeafIcon className="h-6 w-6 text-botanical" />
+              </div>
+            </Reveal>
+          </div>
+
+          <div className="lg:col-span-6 lg:pl-6">
+            <SectionTag index="01" className="mb-5">
+              The atelier
+            </SectionTag>
+            <MaskedLines
+              as="h2"
+              id="home-about-heading"
+              className="serif-display section-display text-forest"
+              lines={[
+                <>Where nature</>,
+                <>
+                  meets <span className="italic-accent text-botanical">design.</span>
+                </>,
+              ]}
+            />
+            <Reveal delay={0.15} className="mt-6 max-w-[480px] space-y-4">
+              <p className="body-copy">
+                We see plants as more than decoration. They are living sculpture — quiet presences
+                that soften a room, slow the pace, and remind us to care for something beyond
+                ourselves.
+              </p>
+              <p className="body-copy">
+                Verdant is a botanical lifestyle atelier built on a simple belief: a beautiful
+                space should feel alive. Every plant is chosen for form, resilience and the way it
+                will settle into the rhythm of your everyday.
+              </p>
+            </Reveal>
+            <Reveal delay={0.22} className="mt-6 flex flex-wrap items-center gap-6">
+              <TextLink to="/about">Discover our story</TextLink>
+              <span className="hidden h-px w-10 bg-forest/15 sm:block" aria-hidden="true" />
+              <span className="font-serif text-[15px] italic text-forest/45">
+                Grown with patience, placed with care.
+              </span>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Why highlights */}
+      <section aria-labelledby="home-why-heading" className="relative overflow-hidden bg-forest py-20 text-cream sm:py-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-32 -top-24 h-[420px] w-[420px] rounded-full border border-cream/[0.06]"
+        />
+        <div className="container-edge relative z-10">
+          <div className="grid gap-7 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <SectionTag index="02" light className="mb-5">
+                Why Verdant
+              </SectionTag>
+              <MaskedLines
+                as="h2"
+                id="home-why-heading"
+                className="serif-display section-display max-w-[620px] text-cream"
+                lines={[
+                  <>A different kind</>,
+                  <>
+                    of plant <span className="italic-accent text-sage">studio.</span>
+                  </>,
+                ]}
+              />
+            </div>
+            <Reveal delay={0.12} className="lg:col-span-4 lg:pb-2">
+              <p className="body-copy body-copy-light max-w-[340px]">
+                Not here to fill a shelf — here to find the plant that belongs in your light, your
+                room and your routine.
+              </p>
+              <TextLink to="/why-choose-us" light className="mt-4">
+                More about our approach
+              </TextLink>
+            </Reveal>
+          </div>
+
+          <div className="mt-10 grid gap-px overflow-hidden rounded-sm bg-cream/14 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((feature, index) => {
+              const Icon = featureIcon(feature.icon);
+              return (
+                <Reveal key={feature.number} delay={0.06 * index} y={18} className="group relative bg-forest">
+                  <div className="flex h-full min-h-[214px] flex-col justify-between p-6 transition-colors duration-700 group-hover:bg-cream sm:min-h-[240px]">
+                    <div className="flex items-start justify-between">
+                      <span className="font-serif text-[10px] italic tracking-[0.15em] text-sage/65 transition-colors group-hover:text-botanical/60">
+                        {feature.number}
+                      </span>
+                      <Icon className="h-6 w-6 text-sage transition-colors duration-500 group-hover:text-botanical" />
+                    </div>
+                    <div className="mt-10">
+                      <h3 className="font-serif text-[1.4rem] leading-tight text-cream transition-colors duration-500 group-hover:text-forest">
+                        {feature.title}
+                      </h3>
+                      <p className="mt-2 text-[11.5px] leading-relaxed text-cream/55 transition-colors duration-500 group-hover:text-forest/60">
+                        {feature.copy}
+                      </p>
+                    </div>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+
+          <Reveal className="mt-8 flex justify-end">
+            <CtaButton to="/why-choose-us" variant="outline-light">
+              Discover what makes us different
+            </CtaButton>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Featured plants */}
+      <section aria-labelledby="home-plants-heading" className="relative overflow-hidden bg-ivory py-20 sm:py-24">
+        <div className="container-edge relative z-10">
+          <div className="grid gap-7 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <SectionTag index="03" className="mb-5">
+                Featured collection
+              </SectionTag>
+              <MaskedLines
+                as="h2"
+                id="home-plants-heading"
+                className="serif-display section-display text-forest"
+                lines={[
+                  <>Living things,</>,
+                  <>
+                    chosen with <span className="italic-accent text-botanical">care.</span>
+                  </>,
+                ]}
+              />
+            </div>
+            <Reveal delay={0.12} className="lg:col-span-4 lg:pb-2">
+              <p className="body-copy max-w-[330px]">
+                A small selection from the atelier — each with its own temperament, light and
+                rhythm. Four we return to again and again.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="mt-9 grid gap-x-5 gap-y-10 sm:mt-11 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
+            {featured.map((plant, index) => (
+              <Reveal key={plant.slug} delay={index * 0.06} y={20}>
+                <PlantCard plant={plant} index={index} />
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-forest/12 pt-6">
+            <p className="font-serif text-[15px] italic text-forest/45">
+              {plants.length} considered plants · More arriving with the seasons
+            </p>
+            <CtaButton to="/products">Explore all collections</CtaButton>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Services preview */}
+      <section aria-labelledby="home-services-heading" className="relative overflow-hidden bg-cream py-20 sm:py-24">
+        <div className="container-edge relative z-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <SectionTag index="04" className="mb-5">
+              The services
+            </SectionTag>
+            <MaskedLines
+              as="h2"
+              id="home-services-heading"
+              className="serif-display section-display text-forest"
+              lines={[
+                <>More than</>,
+                <>
+                  a <span className="italic-accent text-botanical">nursery.</span>
+                </>,
+              ]}
+            />
+            <Reveal delay={0.14} className="mt-5">
+              <p className="body-copy max-w-[340px]">
+                From a difficult corner to an entire working space, we bring the same considered eye
+                and practical care. Begin with a conversation.
+              </p>
+            </Reveal>
+            <Reveal delay={0.2} className="mt-6">
+              <CtaButton to="/services" variant="outline">
+                Explore our services
+              </CtaButton>
+            </Reveal>
+            <Reveal delay={0.24} className="mt-8 hidden overflow-hidden rounded-tl-[60px] lg:block">
+              <SmartImage
+                src="/images/service-consult.webp"
+                alt="A bright modern room layered with large monstera and philodendron plants"
+                className="aspect-[4/3] w-full"
+                sizes="38vw"
+              />
+            </Reveal>
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="border-t border-forest/15">
+              {previewServices.map((service, index) => (
+                <Reveal key={service.number} delay={index * 0.07} y={16}>
+                  <Link
+                    to="/services"
+                    className="group flex items-start gap-4 border-b border-forest/15 px-2 py-6 transition-colors duration-500 hover:bg-ivory/60 sm:gap-6 sm:px-4"
+                  >
+                    <span className="mt-1 w-6 shrink-0 font-serif text-[11px] italic text-botanical/70">
+                      {service.number}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-serif text-[1.45rem] leading-tight text-forest/80 transition-colors group-hover:text-forest sm:text-[1.7rem]">
+                        {service.title}
+                      </span>
+                      <span className="mt-1.5 block text-[9px] font-medium uppercase tracking-[0.14em] text-forest/38">
+                        {service.strapline}
+                      </span>
+                      <span className="mt-2.5 block max-w-[46ch] text-[11.5px] leading-relaxed text-forest/50 sm:hidden">
+                        {service.description}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/20 text-forest/50 transition-all duration-500 group-hover:border-forest group-hover:bg-forest group-hover:text-cream">
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </span>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+            <Reveal delay={0.1} className="mt-5 flex flex-wrap items-center justify-between gap-4 px-2 sm:px-4">
+              <p className="max-w-[36ch] text-[10.5px] leading-relaxed text-forest/45">
+                Not sure where to begin? That is a fine place to start.
+              </p>
+              <TextLink to="/contact">Talk to the studio</TextLink>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Gallery preview */}
+      <section aria-labelledby="home-gallery-heading" className="relative overflow-hidden bg-forest py-20 text-cream sm:py-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            background:
+              "radial-gradient(55% 60% at 5% 0%, rgba(197,164,119,0.12) 0%, transparent 65%), radial-gradient(45% 55% at 95% 100%, rgba(150,124,92,0.5) 0%, transparent 70%)",
+          }}
+        />
+        <div className="container-edge relative z-10">
+          <div className="grid gap-7 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <SectionTag index="05" light className="mb-5">
+                Selected frames
+              </SectionTag>
+              <MaskedLines
+                as="h2"
+                id="home-gallery-heading"
+                className="serif-display section-display text-cream"
+                lines={[
+                  <>A world,</>,
+                  <>
+                    in <span className="italic-accent text-sage">green.</span>
+                  </>,
+                ]}
+              />
+            </div>
+            <Reveal delay={0.12} className="lg:col-span-4 lg:pb-2">
+              <p className="body-copy body-copy-light max-w-[330px]">
+                Leaves, light and the people who tend them — a small field guide to the places and
+                living forms that shape the Verdant point of view.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="mt-9 sm:mt-11">
+            <GalleryGrid photos={galleryPhotos.slice(0, 6)} />
+          </div>
+
+          <Reveal className="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-cream/12 pt-5">
+            <p className="text-[9px] uppercase tracking-[0.16em] text-cream/35">Photography via Pexels</p>
+            <CtaButton to="/gallery" variant="outline-light">
+              Explore gallery
+            </CtaButton>
+          </Reveal>
+        </div>
+      </section>
+
+      <CtaBanner />
+    </>
+  );
+}

@@ -1,0 +1,2 @@
+# Serve the client-side React app for every route so direct links refresh correctly.
+/*    /index.html   200
