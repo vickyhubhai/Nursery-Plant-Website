@@ -7,7 +7,6 @@ import {
   LeafIcon,
   MailIcon,
   PinterestIcon,
-  PlusIcon,
 } from "./Icons";
 import { Reveal } from "./Motion";
 
@@ -25,32 +24,6 @@ const studio = [
   { label: "Contact", to: "/contact" },
   { label: "Plant care guidance", to: "/services" },
   { label: "Begin an enquiry", to: "/contact" },
-];
-
-const credits = [
-  "kaboompics",
-  "Sasha Kim",
-  "Nataliya Vaitkevich",
-  "Mikkel Kvist",
-  "Tim Mossholder",
-  "Gül Işık",
-  "Yuri Elizegi",
-  "Carolin Wenske",
-  "Adrien Olichon",
-  "cottonbro studio",
-  "Feyza Yıldırım",
-  "Sami Abdullah",
-  "Lachlan Ross",
-  "Lidia Bekenova",
-  "Raymond Petrik",
-  "Anna Shvets",
-  "Jaime Joel Vargas Huacre",
-  "syd.trgt",
-  "Andrea Davis",
-  "Thành Đỗ",
-  "cnrdmroglu",
-  "cottonbro studio",
-  "Max Vakhtbovych",
 ];
 
 function scrollToTop() {
@@ -94,7 +67,7 @@ export function Footer() {
 
             <div className="mt-6 flex items-center gap-2.5">
               {[
-                { label: "Instagram", Icon: InstagramIcon, href: "https://www.instagram.com/" },
+                { label: "Instagram", Icon: InstagramIcon, href: "https://www.instagram.com/itsvicky.root" },
                 { label: "Pinterest", Icon: PinterestIcon, href: "https://www.pinterest.com/" },
                 { label: "Email the studio", Icon: MailIcon, href: "mailto:hello@verdant.studio" },
               ].map(({ label, Icon, href }) => (
@@ -167,40 +140,6 @@ export function Footer() {
             </div>
           </Reveal>
         </div>
-
-        <details className="group border-b border-cream/12 py-4">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-cream/45 transition-colors hover:text-cream/75 [&::-webkit-details-marker]:hidden">
-            Project & photography credits
-            <PlusIcon className="h-3.5 w-3.5 transition-transform duration-300 group-open:rotate-45" />
-          </summary>
-          <div className="mt-4 grid gap-4 text-[10px] leading-relaxed text-cream/35 sm:grid-cols-2 lg:grid-cols-4">
-            <p>
-              <span className="mb-1 block text-champagne/80">The project</span>
-              A plant nursery introduction, redesigned as a luxury botanical lifestyle experience. Techstrota
-              internship · Batch 2 · Mentor: Vidhi Patel.
-            </p>
-            <p>
-              <span className="mb-1 block text-cream/55">Made together</span>
-              Vicky — Home, Contact, Header, CTA, FAQs, Gallery.
-              <br />
-              Laxman — About, Services, Footer, Products, Why Choose Us.
-            </p>
-            <p>
-              <span className="mb-1 block text-cream/55">Photography</span>
-              Genuine botanical photography from Pexels contributors, stored locally and used with
-              gratitude. See the gallery captions for individual credits.
-            </p>
-            <p>
-              <span className="mb-1 block text-cream/55">Crafted with</span>
-              React, Vite, Tailwind CSS and React Router, with Framer Motion and an interactive
-              React Three Fiber botanical study. Typefaces: Cormorant Garamond &amp; Manrope.
-            </p>
-            <p className="sm:col-span-2 lg:col-span-4">
-              <span className="text-cream/55">Photographers: </span>
-              {credits.join(" · ")}
-            </p>
-          </div>
-        </details>
 
         <div className="flex flex-col-reverse items-start justify-between gap-5 pt-6 sm:flex-row sm:items-center">
           <p className="text-[9.5px] uppercase tracking-[0.13em] text-cream/30">

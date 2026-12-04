@@ -5,7 +5,7 @@ Reusable component inventory in `src/components/`.
 ## Shell & layout
 
 - `Header` — fixed top nav with scroll-aware blur, active link underlines, "Explore" CTA, mobile drawer (Escape to close, focus trap, body scroll lock)
-- `Footer` — brand mark, studio description, Explore / The studio link groups, mailto, social icons, project & photography credits accordion, back-to-top button, copyright
+- `Footer` — brand mark, studio description, Explore / The studio link groups, mailto, social icons, back-to-top button, copyright
 - `PageIntro` — shared masthead for inner pages: breadcrumb, eyebrow, masked-line headline, description, meta chips, cinematic image band with caption
 - `PageTransition` — `AnimatePresence` route wrapper (fade/slide in, shorter exit); skipped under reduced motion
 - `LoadingScreen` — font-aware progress bar, `LeafMark` spinner, "Something beautiful is growing" line; completes when fonts + window load

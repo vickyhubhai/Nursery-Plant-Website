@@ -93,7 +93,7 @@ Plant-Nursery-Website/
 
 ### `src/data/content.js`
 
-Central content store exporting: `plants` (12 entries), `services` (5), `galleryPhotos` (12), `galleryCategories` (6), `plantCategories` (5), `features` (4), `faqs` (10), `faqCategories` (5), `photoCredits`.
+Central content store exporting: `plants` (12 entries), `services` (5), `galleryPhotos` (12), `galleryCategories` (6), `plantCategories` (5), `features` (4), `faqs` (10), `faqCategories` (5).
 
 ## Key features
 
@@ -113,16 +113,6 @@ Central content store exporting: `plants` (12 entries), `services` (5), `gallery
 ## Accessibility
 
 - Skip-to-content link, `aria-current` on active nav links, `aria-label`s on image buttons, focus management in modals/drawer, `prefers-reduced-motion` support, semantic headings, contrast-tested palette, `sr-only` screen-reader text.
-
-## Credits
-
-Project & photography credits live in the **Footer** (`Project & photography credits` details block). Botanical photography from Pexels contributors. Typefaces: Cormorant Garamond, Manrope, Inter (via Google Fonts).
-
-Techstrota internship · Batch 2 · Mentor: Vidhi Patel.
-
-Made together:
-- Vicky — Home, Contact, Header, CTA, FAQs, Gallery
-- Laxman — About, Services, Footer, Products, Why Choose Us
 
 ## License
 

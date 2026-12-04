@@ -597,15 +597,3 @@ export const faqs = [
     category: "studio",
   },
 ];
-
-export const photoCredits = [
-  { name: "kaboompics", note: "hero" },
-  { name: "Sasha Kim", note: "nursery & pots" },
-  { name: "Nataliya Vaitkevich", note: "monstera detail" },
-  { name: "Mikkel Kvist", note: "glasshouse" },
-  { name: "Tim Mossholder", note: "fern light" },
-  { name: "Gül Işık", note: "interior" },
-  { name: "Yuri Elizegi", note: "palm house" },
-  { name: "Carolin Wenske", note: "peace lily" },
-  { name: "Adrien Olichon", note: "CTA" },
-];

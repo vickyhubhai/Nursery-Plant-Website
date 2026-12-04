@@ -46,10 +46,6 @@ All, Tropical, Foliage, Flowering, Succulents.
 
 All, Under glass, Living interiors, Botanical details, Nursery life.
 
-### `photoCredits`
-
-Photographer attributions used in the Footer credits block.
-
 ## Updating content
 
 Edit `src/data/content.js` and save — changes reflect on the next dev reload or production build. Images live in `public/images/` (26 webp files) and are referenced by root-relative path (e.g. `/images/monstera.webp`).

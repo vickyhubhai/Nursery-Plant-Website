@@ -37,7 +37,6 @@ All copy and assets live in `src/data/content.js` (no CMS, no API). Exports:
 - `features` — 4 feature objects (number, title, copy, icon)
 - `faqs` — 10 FAQ objects (question, answer, category)
 - `plantCategories`, `galleryCategories`, `faqCategories` — filter lists
-- `photoCredits` — photographer attributions
 
 ## Components (19)
 

@@ -7,7 +7,6 @@ Slide-deck outline for a project walkthrough. Each slide lists its title, purpos
 ## Slide 1 — Title
 **Title:** Verdant — Luxury Botanical Atelier  
 **Subtitle:** A plant nursery introduction, reimagined as a considered botanical lifestyle experience  
-**Footer:** Techstrota Internship · Batch 2 · Mentor: Vidhi Patel  
 **Visual:** Hero image / LeafMark brand mark  
 **Talking points:**
 - Project name and positioning
@@ -23,7 +22,6 @@ Slide-deck outline for a project walkthrough. Each slide lists its title, purpos
 - Most plant shops are anonymous catalogues — shelves of leaves with no story, no light notes, no care
 - Verdant takes the opposite view: fewer plants, known individually
 - Design language: warm ivory & champagne, serif headlines (Cormorant Garamond), considered motion
-- Roles: Vicky (Home, Contact, Header, CTA, FAQs, Gallery) · Laxman (About, Services, Footer, Products, Why Choose Us)
 
 ---
 
@@ -223,7 +221,7 @@ Slide-deck outline for a project walkthrough. Each slide lists its title, purpos
 **Talking points:**
 - Single source: `src/data/content.js`
 - `plants` (12): slug, name, latin, image, blurb, description, longDescription, difficulty, light, water, humidity, temperature, category, tags, featured, beginnerFriendly, lowLight, size, careNote, credit
-- `services` (5), `galleryPhotos` (12), `features` (4), `faqs` (10), category lists, `photoCredits`
+- `services` (5), `galleryPhotos` (12), `features` (4), `faqs` (10), category lists
 - Images: 26 webp files in `public/images/`
 
 ---
@@ -248,17 +246,6 @@ Slide-deck outline for a project walkthrough. Each slide lists its title, purpos
 - Critical: client routes must rewrite to `index.html` (use `_redirects` / `vercel.json` / host SPA setting)
 - No build-time secrets; `.env` loaded via `dotenv-webpack` (optional)
 - Performance: webp images, lazy loading, split chunks, font preconnect
-
----
-
-## Slide 20 — Credits & Closing
-**Title:** Credits  
-**Purpose:** Attribution  
-**Talking points:**
-- Botanical photography: Pexels contributors (kaboompics, Sasha Kim, Mikkel Kvist, Tim Mossholder, Gül Işık, Yuri Elizegi, Carolin Wenske, Adrien Olichon, cottonbro studio, Feyza Yıldırım, Sami Abdullah, Lachlan Ross, Lidia Bekenova, Raymond Petrik, Anna Shvets, Jaime Joel Vargas Huacre, syd.trgt, Andrea Davis, Thành Đỗ, cnrdmroglu, Max Vakhtbovych)
-- Typefaces: Cormorant Garamond, Manrope, Inter (Google Fonts)
-- Techstrota Internship · Batch 2 · Mentor: Vidhi Patel
-- Thank you
 
 ---
 
