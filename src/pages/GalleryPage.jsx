@@ -1,19 +1,45 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CtaButton, TextLink } from "@/components/Button";
 import { GalleryGrid } from "@/components/Gallery";
 import { LeafIcon } from "@/components/Icons";
 import { PageIntro } from "@/components/PageIntro";
 import { Reveal, SectionTag } from "@/components/Motion";
-import { galleryCategories, galleryPhotos } from "@/data/content";
+import { galleryCategories as defaultCategories } from "@/data/content";
+import { fetchGallery } from "@/services/api";
 import { cn } from "@/utils/cn";
 
 export default function GalleryPage() {
   const [category, setCategory] = useState("all");
+  const [photos, setPhotos] = useState([]);
+  const [categories, setCategories] = useState(defaultCategories);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryToken, setRetryToken] = useState(0);
 
-  const photos = useMemo(
-    () => (category === "all" ? galleryPhotos : galleryPhotos.filter((photo) => photo.category === category)),
-    [category]
-  );
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+
+    fetchGallery({ category, signal: controller.signal })
+      .then(({ photos: nextPhotos, meta }) => {
+        setPhotos(nextPhotos);
+        if (Array.isArray(meta?.categories) && meta.categories.length > 0) {
+          setCategories(meta.categories);
+        }
+      })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setError(err?.message || "Unable to load the gallery photographs right now.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [category, retryToken]);
 
   return (
     <>
@@ -40,7 +66,7 @@ export default function GalleryPage() {
           <Reveal className="border-y border-cream/15 py-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1">
-                {galleryCategories.map((item) => {
+                {categories.map((item) => {
                   const active = category === item.id;
                   return (
                     <button
@@ -60,14 +86,51 @@ export default function GalleryPage() {
                   );
                 })}
               </div>
-              <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-cream/35">
-                {String(photos.length).padStart(2, "0")} {photos.length === 1 ? "photograph" : "photographs"}
+              <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-cream/35" aria-live="polite">
+                {loading
+                  ? "Loading…"
+                  : `${String(photos.length).padStart(2, "0")} ${photos.length === 1 ? "photograph" : "photographs"}`}
               </span>
             </div>
           </Reveal>
 
           <div className="mt-7 sm:mt-8">
-            <GalleryGrid photos={photos} />
+            {loading ? (
+              <div
+                aria-busy="true"
+                aria-label="Loading gallery photographs"
+                className="columns-1 gap-4 sm:columns-2 lg:columns-3"
+              >
+                {["aspect-[4/3]", "aspect-[4/5]", "aspect-[4/3]", "aspect-[4/5]", "aspect-[4/3]", "aspect-[4/3]"].map(
+                  (ratio, index) => (
+                    <div
+                      key={index}
+                      className={cn(
+                        "mb-4 w-full animate-pulse break-inside-avoid rounded-[2px] bg-cream/10 motion-reduce:animate-none",
+                        ratio
+                      )}
+                    />
+                  )
+                )}
+              </div>
+            ) : error ? (
+              <div role="alert" className="border-t border-cream/15 py-16 text-center">
+                <LeafIcon className="mx-auto h-8 w-8 text-sage/55" />
+                <p className="mt-4 font-serif text-2xl italic text-cream/75">
+                  The gallery could not be reached.
+                </p>
+                <p className="mt-2 text-[11px] text-cream/50">{error}</p>
+                <button
+                  type="button"
+                  onClick={() => setRetryToken((count) => count + 1)}
+                  className="mt-5 rounded-full border border-cream/25 px-5 py-2.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-cream transition-colors hover:border-cream hover:bg-cream hover:text-forest"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <GalleryGrid photos={photos} />
+            )}
           </div>
 
           <Reveal className="mt-10 flex flex-col gap-5 border-t border-cream/12 pt-6 sm:flex-row sm:items-center sm:justify-between">

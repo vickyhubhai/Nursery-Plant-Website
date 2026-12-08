@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CtaButton, TextLink } from "@/components/Button";
 import { CloseIcon, DropIcon, LeafIcon, SunIcon } from "@/components/Icons";
 import { PageIntro } from "@/components/PageIntro";
 import { PlantCard } from "@/components/PlantCard";
 import { Reveal, SectionTag } from "@/components/Motion";
-import { plantCategories, plants } from "@/data/content";
+import { plantCategories as defaultCategories } from "@/data/content";
+import { fetchProducts } from "@/services/api";
 import { cn } from "@/utils/cn";
 
 const sortOptions = [
@@ -16,32 +17,58 @@ const sortOptions = [
 
 export default function ProductsPage() {
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("curated");
 
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    let result = plants.filter((plant) => {
-      const matchesCategory = category === "all" || plant.category === category;
-      if (!matchesCategory) return false;
-      if (!term) return true;
-      return [plant.name, plant.latin, plant.blurb, plant.description, plant.categoryLabel, ...plant.tags]
-        .join(" ")
-        .toLowerCase()
-        .includes(term);
-    });
+  const [plants, setPlants] = useState([]);
+  const [categories, setCategories] = useState(defaultCategories);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryToken, setRetryToken] = useState(0);
 
-    result = [...result];
-    if (sort === "az") result.sort((a, b) => a.name.localeCompare(b.name));
-    if (sort === "easy") result.sort((a, b) => Number(b.beginnerFriendly) - Number(a.beginnerFriendly));
-    if (sort === "light") result.sort((a, b) => Number(b.lowLight) - Number(a.lowLight));
-    return result;
-  }, [query, category, sort]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
-  const activeCategory = plantCategories.find((item) => item.id === category);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+
+    fetchProducts({
+      search: debouncedQuery,
+      category,
+      sort,
+      signal: controller.signal,
+    })
+      .then(({ plants: nextPlants, meta }) => {
+        setPlants(nextPlants);
+        if (Array.isArray(meta?.categories) && meta.categories.length > 0) {
+          setCategories(meta.categories);
+        }
+      })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setError(err?.message || "Unable to load the plant collection right now.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [debouncedQuery, category, sort, retryToken]);
+
+  const activeCategory = categories.find((item) => item.id === category);
 
   const reset = () => {
     setQuery("");
+    setDebouncedQuery("");
     setCategory("all");
     setSort("curated");
   };
@@ -113,14 +140,16 @@ export default function ProductsPage() {
                     ))}
                   </select>
                 </div>
-                <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-forest/35">
-                  {String(filtered.length).padStart(2, "0")} {filtered.length === 1 ? "plant" : "plants"}
+                <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-forest/35" aria-live="polite">
+                  {loading
+                    ? "Loading…"
+                    : `${String(plants.length).padStart(2, "0")} ${plants.length === 1 ? "plant" : "plants"}`}
                 </span>
               </div>
             </div>
 
             <div className="no-scrollbar -mx-1 mt-4 flex items-center gap-1.5 overflow-x-auto px-1 pb-1">
-              {plantCategories.map((item) => {
+              {categories.map((item) => {
                 const active = category === item.id;
                 return (
                   <button
@@ -145,9 +174,38 @@ export default function ProductsPage() {
             )}
           </Reveal>
 
-          {filtered.length > 0 ? (
+          {loading ? (
+            <div
+              aria-busy="true"
+              aria-label="Loading plant collection"
+              className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12"
+            >
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div key={index} className="space-y-4">
+                  <div className="aspect-[4/5] w-full animate-pulse rounded-[3px] bg-sage-soft/60 motion-reduce:animate-none" />
+                  <div className="h-5 w-2/3 animate-pulse rounded bg-forest/10 motion-reduce:animate-none" />
+                  <div className="h-4 w-5/6 animate-pulse rounded bg-forest/8 motion-reduce:animate-none" />
+                </div>
+              ))}
+            </div>
+          ) : error ? (
+            <div role="alert" className="mt-10 border-t border-forest/15 py-16 text-center">
+              <LeafIcon className="mx-auto h-8 w-8 text-earth/50" />
+              <p className="mt-4 font-serif text-2xl italic text-forest/70">
+                The studio collection could not be reached.
+              </p>
+              <p className="mt-2 text-[11px] text-forest/50">{error}</p>
+              <button
+                type="button"
+                onClick={() => setRetryToken((count) => count + 1)}
+                className="mt-5 rounded-full border border-forest/20 px-5 py-2.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-forest transition-colors hover:border-forest hover:bg-forest hover:text-cream"
+              >
+                Try again
+              </button>
+            </div>
+          ) : plants.length > 0 ? (
             <div className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12">
-              {filtered.map((plant, index) => (
+              {plants.map((plant, index) => (
                 <Reveal key={plant.slug} delay={(index % 3) * 0.05} y={18}>
                   <PlantCard plant={plant} index={index} priority={index < 3} />
                 </Reveal>
