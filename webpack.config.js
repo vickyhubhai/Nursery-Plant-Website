@@ -88,7 +88,7 @@ module.exports = (env, argv) => {
     ],
   },
   plugins: [
-    new Dotenv(),
+    new Dotenv({ systemvars: true }),
     new HtmlWebpackPlugin({
       template: "./index.html",
       inject: "body",
