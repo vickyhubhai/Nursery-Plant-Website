@@ -1,14 +1,15 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { plants } from "@/data/content";
+import { plants as fallbackPlants } from "@/data/content";
+import { ApiError, fetchProductBySlug, submitContactInquiry } from "@/services/api";
 import { cn } from "@/utils/cn";
 import { CtaButton, TextLink } from "./Button";
 import { ArrowUpRight, CheckIcon, InstagramIcon, LeafIcon, MailIcon, PinterestIcon } from "./Icons";
 import { MaskedLines, Reveal, botanicalEase } from "./Motion";
 import { SmartImage } from "./SmartImage";
 
-const STUDIO_EMAIL = "hello@verdant.studio";
+const STUDIO_EMAIL = "greatlordvicky185@gmail.com";
 
 const initialValues = { name: "", email: "", subject: "", message: "" };
 
@@ -35,13 +36,40 @@ function validateField(field, value) {
 export function Contact() {
   const [searchParams] = useSearchParams();
   const plantSlug = searchParams.get("plant");
-  const plant = useMemo(() => plants.find((item) => item.slug === plantSlug), [plantSlug]);
+  const [plant, setPlant] = useState(
+    () => fallbackPlants.find((item) => item.slug === plantSlug) || null
+  );
 
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
-  const timer = useRef(null);
+  const [submitError, setSubmitError] = useState("");
+  const [submittedNote, setSubmittedNote] = useState(null);
   const [copyNote, setCopyNote] = useState("");
+  const abortRef = useRef(null);
+
+  useEffect(() => {
+    if (!plantSlug) {
+      setPlant(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    const localMatch = fallbackPlants.find((item) => item.slug === plantSlug) || null;
+    if (localMatch) {
+      setPlant(localMatch);
+    }
+
+    fetchProductBySlug(plantSlug, { signal: controller.signal })
+      .then((loaded) => {
+        if (loaded) setPlant(loaded);
+      })
+      .catch(() => {
+        // Keep local fallback match if API is unreachable
+      });
+
+    return () => controller.abort();
+  }, [plantSlug]);
 
   useEffect(() => {
     if (!plant) return;
@@ -53,11 +81,12 @@ export function Contact() {
         `Hello Verdant,\n\nI would like to know more about the ${plant.name} — its availability and what it might need to thrive.\n\nThank you.`,
     }));
     setStatus("idle");
+    setSubmitError("");
   }, [plant]);
 
   useEffect(() => {
     return () => {
-      if (timer.current) window.clearTimeout(timer.current);
+      abortRef.current?.abort();
     };
   }, []);
 
@@ -67,6 +96,7 @@ export function Contact() {
       setErrors((current) => ({ ...current, [field]: validateField(field, value) }));
     }
     if (status !== "idle") setStatus("idle");
+    if (submitError) setSubmitError("");
   };
 
   const onBlur = (field) => {
@@ -74,7 +104,7 @@ export function Contact() {
     setErrors((current) => ({ ...current, [field]: message }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = {};
     Object.keys(values).forEach((field) => {
@@ -90,21 +120,53 @@ export function Contact() {
       return;
     }
 
-    const mailto = `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(
-      values.subject.trim()
-    )}&body=${encodeURIComponent(
-      `${values.message.trim()}\n\n— ${values.name.trim()}\n${values.email.trim()}`
-    )}`;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const payload = {
+      name: values.name.trim(),
+      email: values.email.trim(),
+      subject: values.subject.trim(),
+      message: values.message.trim(),
+      plantSlug: plant?.slug || plantSlug || null,
+    };
+
     setStatus("sending");
+    setSubmitError("");
     setCopyNote("");
-    timer.current = window.setTimeout(() => {
+
+    try {
+      const result = await submitContactInquiry(payload, { signal: controller.signal });
+      setSubmittedNote({
+        ...payload,
+        id: result?.data?.id ?? null,
+        createdAt: result?.data?.createdAt ?? null,
+      });
+      setValues(initialValues);
+      setErrors({});
       setStatus("valid");
-      window.location.href = mailto;
-    }, 650);
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+
+      if (err instanceof ApiError && err.status === 422 && err.errors) {
+        setErrors(err.errors);
+        setStatus("error");
+        const first = Object.keys(err.errors)[0];
+        if (first) document.getElementById(`contact-${first}`)?.focus();
+        return;
+      }
+
+      setSubmitError(
+        err?.message || "Unable to send your enquiry right now. Please try again or email the studio directly."
+      );
+      setStatus("submitError");
+    }
   };
 
   const copyMessage = async () => {
-    const note = `${values.subject}\n\n${values.message}\n\n— ${values.name} (${values.email})`;
+    const source = submittedNote || values;
+    const note = `${source.subject}\n\n${source.message}\n\n— ${source.name} (${source.email})`;
     try {
       await navigator.clipboard.writeText(note);
       setCopyNote("Message copied to your clipboard.");
@@ -191,7 +253,7 @@ export function Contact() {
                 <span className="eyebrow block text-[8px] text-forest/40">Elsewhere</span>
                 <div className="mt-2 flex items-center gap-2.5">
                   {[
-                    { label: "Instagram", Icon: InstagramIcon, href: "https://www.instagram.com/" },
+                    { label: "Instagram", Icon: InstagramIcon, href: "https://www.instagram.com/itsvicky.root" },
                     { label: "Pinterest", Icon: PinterestIcon, href: "https://www.pinterest.com/" },
                   ].map(({ label, Icon, href }) => (
                     <a
@@ -372,11 +434,11 @@ export function Contact() {
                   className="w-full sm:w-auto"
                   disabled={status === "sending"}
                 >
-                  {status === "sending" ? "Preparing…" : "Prepare enquiry"}
+                  {status === "sending" ? "Sending…" : "Send enquiry"}
                 </CtaButton>
                 <p className="max-w-[28ch] text-[9px] leading-relaxed text-forest/38">
-                  This preview has no server inbox. Your message opens in your own email app,
-                  unsent until you choose.
+                  Your note is saved directly to the studio inbox. We read every message and reply
+                  by email.
                 </p>
               </div>
 
@@ -384,11 +446,38 @@ export function Contact() {
                 {status === "error"
                   ? "Please check the highlighted fields."
                   : status === "sending"
-                    ? "Preparing your message."
+                    ? "Sending your message to the studio."
                     : status === "valid"
-                      ? "Your email app has been prepared. Nothing has been sent automatically."
-                      : ""}
+                      ? "Your enquiry has been received by the studio."
+                      : status === "submitError"
+                        ? submitError
+                        : ""}
               </p>
+
+              <AnimatePresence>
+                {status === "submitError" && submitError && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.4, ease: botanicalEase }}
+                    className="overflow-hidden"
+                  >
+                    <div role="alert" className="mt-1 border border-earth/35 bg-earth/10 p-4">
+                      <p className="text-[11.5px] font-semibold text-earth">
+                        Your note could not be delivered.
+                      </p>
+                      <p className="mt-1 text-[10.5px] leading-relaxed text-forest/65">
+                        {submitError} You can also email us directly at{" "}
+                        <a className="underline decoration-earth/40 underline-offset-2" href={`mailto:${STUDIO_EMAIL}`}>
+                          {STUDIO_EMAIL}
+                        </a>
+                        .
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <AnimatePresence>
                 {status === "valid" && (
@@ -403,11 +492,15 @@ export function Contact() {
                       <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-botanical" />
                       <div>
                         <p className="text-[11.5px] font-semibold text-forest">
-                          Your message is ready.
+                          Your note has been received by the studio.
                         </p>
                         <p className="mt-1 text-[10.5px] leading-relaxed text-forest/60">
-                          Your email app should open with everything filled in — press send there.
-                          Nothing was transmitted from this page. You can also write to{" "}
+                          {submittedNote?.id
+                            ? `Reference #${String(submittedNote.id).padStart(4, "0")} — `
+                            : ""}
+                          Thank you for writing. We will review your enquiry and reply to{" "}
+                          <span className="font-medium text-forest">{submittedNote?.email}</span>{" "}
+                          shortly, or you can reach us at{" "}
                           <a className="underline decoration-botanical/40 underline-offset-2" href={`mailto:${STUDIO_EMAIL}`}>
                             {STUDIO_EMAIL}
                           </a>
@@ -423,7 +516,11 @@ export function Contact() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => setStatus("idle")}
+                            onClick={() => {
+                              setStatus("idle");
+                              setSubmittedNote(null);
+                              setCopyNote("");
+                            }}
                             className="text-[9px] font-semibold uppercase tracking-[0.14em] text-forest/45 underline underline-offset-4"
                           >
                             Write another

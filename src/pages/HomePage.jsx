@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CtaButton, TextLink } from "@/components/Button";
 import { CtaBanner } from "@/components/CtaBanner";
@@ -8,12 +9,43 @@ import { Marquee } from "@/components/Marquee";
 import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
 import { PlantCard } from "@/components/PlantCard";
 import { SmartImage } from "@/components/SmartImage";
-import { features, galleryPhotos, plants, services } from "@/data/content";
+import { features, galleryPhotos as defaultGalleryPhotos, plants as defaultPlants, services } from "@/data/content";
+import { fetchGallery, fetchProducts } from "@/services/api";
 
-const featured = plants.filter((plant) => plant.featured).slice(0, 4);
+const defaultFeatured = defaultPlants.filter((plant) => plant.featured).slice(0, 4);
 const previewServices = services.slice(0, 3);
 
 export default function HomePage() {
+  const [featured, setFeatured] = useState(defaultFeatured);
+  const [totalPlantsCount, setTotalPlantsCount] = useState(defaultPlants.length);
+  const [previewPhotos, setPreviewPhotos] = useState(defaultGalleryPhotos.slice(0, 6));
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchProducts({ signal: controller.signal })
+      .then(({ plants }) => {
+        if (plants.length > 0) {
+          setTotalPlantsCount(plants.length);
+          const nextFeatured = plants.filter((plant) => plant.featured).slice(0, 4);
+          if (nextFeatured.length > 0) setFeatured(nextFeatured);
+        }
+      })
+      .catch(() => {
+        // Keep bundled fallback preview if API is offline
+      });
+
+    fetchGallery({ limit: 6, signal: controller.signal })
+      .then(({ photos }) => {
+        if (photos.length > 0) setPreviewPhotos(photos);
+      })
+      .catch(() => {
+        // Keep bundled fallback gallery preview if API is offline
+      });
+
+    return () => controller.abort();
+  }, []);
+
   return (
     <>
       <Hero />
@@ -197,7 +229,7 @@ export default function HomePage() {
 
           <Reveal className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-forest/12 pt-6">
             <p className="font-serif text-[15px] italic text-forest/45">
-              {plants.length} considered plants · More arriving with the seasons
+              {totalPlantsCount} considered plants · More arriving with the seasons
             </p>
             <CtaButton to="/products">Explore all collections</CtaButton>
           </Reveal>
@@ -319,7 +351,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-9 sm:mt-11">
-            <GalleryGrid photos={galleryPhotos.slice(0, 6)} />
+            <GalleryGrid photos={previewPhotos} />
           </div>
 
           <Reveal className="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-cream/12 pt-5">

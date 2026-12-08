@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import AboutPage from "@/pages/AboutPage";
 import ContactPage from "@/pages/ContactPage";
+import DbStatusPage from "@/pages/DbStatusPage";
 import FaqsPage from "@/pages/FaqsPage";
 import GalleryPage from "@/pages/GalleryPage";
 import HomePage from "@/pages/HomePage";
@@ -22,6 +23,7 @@ export function AppRoutes() {
       <Route path="/gallery" element={<GalleryPage />} />
       <Route path="/faqs" element={<FaqsPage />} />
       <Route path="/contact" element={<ContactPage />} />
+      <Route path="/db" element={<DbStatusPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

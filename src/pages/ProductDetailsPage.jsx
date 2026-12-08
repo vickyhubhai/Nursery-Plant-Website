@@ -1,10 +1,11 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CtaButton, TextLink } from "@/components/Button";
 import { ArrowLeft, ArrowUpRight, DropIcon, HomeIcon, LeafIcon, SunIcon } from "@/components/Icons";
 import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
 import { PlantCard } from "@/components/PlantCard";
 import { SmartImage } from "@/components/SmartImage";
-import { plants } from "@/data/content";
+import { fetchProductBySlug, fetchProducts } from "@/services/api";
 
 const careIcons = {
   Light: SunIcon,
@@ -17,9 +18,96 @@ const careIcons = {
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
-  const plant = plants.find((item) => item.slug === id);
+  const [plant, setPlant] = useState(null);
+  const [allPlants, setAllPlants] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState("");
+  const [retryToken, setRetryToken] = useState(0);
 
-  if (!plant) {
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setNotFound(false);
+    setError("");
+
+    Promise.all([
+      fetchProductBySlug(id, { signal: controller.signal }),
+      fetchProducts({ signal: controller.signal }).catch(() => ({ plants: [] })),
+    ])
+      .then(([loadedPlant, collection]) => {
+        if (!loadedPlant) {
+          setNotFound(true);
+          return;
+        }
+        setPlant(loadedPlant);
+        setAllPlants(collection?.plants || []);
+        document.title = `${loadedPlant.name} — Verdant Luxury Botanical Atelier`;
+      })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        if (err?.status === 404) {
+          setNotFound(true);
+          document.title = "Plant not found — Verdant Luxury Botanical Atelier";
+        } else {
+          setError(err?.message || "Unable to load this plant right now.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [id, retryToken]);
+
+  if (loading) {
+    return (
+      <section aria-busy="true" aria-label="Loading plant details" className="bg-ivory pb-20 pt-[124px]">
+        <div className="container-edge grid gap-9 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-6">
+            <div className="aspect-[4/5] w-full animate-pulse rounded-tl-[90px] bg-sage-soft/60 sm:rounded-tl-[130px] motion-reduce:animate-none" />
+          </div>
+          <div className="space-y-5 lg:col-span-6 lg:pt-4">
+            <div className="h-4 w-32 animate-pulse rounded bg-forest/10 motion-reduce:animate-none" />
+            <div className="h-12 w-3/4 animate-pulse rounded bg-forest/10 motion-reduce:animate-none" />
+            <div className="h-5 w-1/3 animate-pulse rounded bg-forest/8 motion-reduce:animate-none" />
+            <div className="h-24 w-full animate-pulse rounded bg-forest/8 motion-reduce:animate-none" />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="flex min-h-[80svh] items-center bg-ivory pt-[100px]">
+        <div role="alert" className="container-edge text-center">
+          <LeafIcon className="mx-auto h-10 w-10 text-earth/50" />
+          <p className="eyebrow mt-5 text-[9px] text-forest/40">Studio connection</p>
+          <h1 className="mx-auto mt-3 max-w-[18ch] font-serif text-[clamp(2.2rem,4.5vw,3.4rem)] leading-[1.05] text-forest">
+            Unable to load this plant.
+          </h1>
+          <p className="mx-auto mt-4 max-w-[44ch] text-[13px] leading-relaxed text-forest/55">{error}</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => setRetryToken((count) => count + 1)}
+              className="rounded-full bg-forest px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-cream transition-colors hover:bg-botanical"
+            >
+              Try again
+            </button>
+            <TextLink to="/products" className="self-center">
+              Back to the collection
+            </TextLink>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (notFound || !plant) {
     return (
       <section className="flex min-h-[80svh] items-center bg-ivory pt-[100px]">
         <div className="container-edge text-center">
@@ -43,8 +131,9 @@ export default function ProductDetailsPage() {
     );
   }
 
-  const index = plants.findIndex((item) => item.slug === plant.slug);
-  const related = plants
+  const foundIndex = allPlants.findIndex((item) => item.slug === plant.slug);
+  const displayNumber = foundIndex >= 0 ? foundIndex + 1 : plant.id || 1;
+  const related = allPlants
     .filter((item) => item.slug !== plant.slug)
     .sort((a, b) => Number(b.category === plant.category) - Number(a.category === plant.category))
     .slice(0, 3);
@@ -94,7 +183,7 @@ export default function ProductDetailsPage() {
                 <div className="absolute -bottom-5 right-4 flex items-center gap-2 rounded-full border border-forest/10 bg-ivory px-4 py-2.5 shadow-[0_18px_40px_-24px_rgba(36,35,33,0.6)]">
                   <LeafIcon className="h-4 w-4 text-botanical" />
                   <span className="text-[8px] font-semibold uppercase tracking-[0.14em] text-forest/55">
-                    No. {String(index + 1).padStart(2, "0")} in the collection
+                    No. {String(displayNumber).padStart(2, "0")} in the collection
                   </span>
                 </div>
               </div>
@@ -119,7 +208,7 @@ export default function ProductDetailsPage() {
               <p className="body-copy mt-5 max-w-[480px]">{plant.blurb}</p>
 
               <div className="mt-6 space-y-4">
-                {plant.longDescription.map((paragraph) => (
+                {(plant.longDescription || []).map((paragraph) => (
                   <p key={paragraph.slice(0, 24)} className="text-[12.5px] leading-[1.85] text-forest/60">
                     {paragraph}
                   </p>
@@ -149,7 +238,7 @@ export default function ProductDetailsPage() {
               </div>
 
               <div className="mt-5 flex flex-wrap gap-2">
-                {plant.tags.map((tag) => (
+                {(plant.tags || []).map((tag) => (
                   <span
                     key={tag}
                     className="rounded-full border border-forest/15 px-3 py-1.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-forest/50"
@@ -171,31 +260,33 @@ export default function ProductDetailsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="related-heading" className="border-t border-forest/12 bg-cream py-16 sm:py-20">
-        <div className="container-edge">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <SectionTag index="—" className="mb-4">
-                Continue exploring
-              </SectionTag>
-              <h2 id="related-heading" className="serif-display text-[clamp(2rem,4vw,3.2rem)] text-forest">
-                Plants in <span className="italic-accent text-botanical">good company.</span>
-              </h2>
+      {related.length > 0 && (
+        <section aria-labelledby="related-heading" className="border-t border-forest/12 bg-cream py-16 sm:py-20">
+          <div className="container-edge">
+            <div className="flex flex-wrap items-end justify-between gap-5">
+              <div>
+                <SectionTag index="—" className="mb-4">
+                  Continue exploring
+                </SectionTag>
+                <h2 id="related-heading" className="serif-display text-[clamp(2rem,4vw,3.2rem)] text-forest">
+                  Plants in <span className="italic-accent text-botanical">good company.</span>
+                </h2>
+              </div>
+              <TextLink to="/products" className="self-center">
+                All plants <ArrowUpRight className="h-3 w-3" />
+              </TextLink>
             </div>
-            <TextLink to="/products" className="self-center">
-              All plants <ArrowUpRight className="h-3 w-3" />
-            </TextLink>
-          </div>
 
-          <div className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6">
-            {related.map((item, i) => (
-              <Reveal key={item.slug} delay={i * 0.05}>
-                <PlantCard plant={item} index={i} />
-              </Reveal>
-            ))}
+            <div className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6">
+              {related.map((item, i) => (
+                <Reveal key={item.slug} delay={i * 0.05}>
+                  <PlantCard plant={item} index={i} />
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }
