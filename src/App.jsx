@@ -18,6 +18,8 @@ const titles = {
   "/faqs": "Frequently Asked Questions — Verdant Luxury Botanical Atelier",
   "/contact": "Contact the Studio — Verdant Luxury Botanical Atelier",
   "/db": "Database & File Storage — Verdant Luxury Botanical Atelier",
+  "/admin/login": "Admin Login — Verdant Luxury Botanical Atelier",
+  "/admin": "Studio Dashboard — Verdant Luxury Botanical Atelier",
 };
 
 function ScrollProgress() {

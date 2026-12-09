@@ -1,5 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import AboutPage from "@/pages/AboutPage";
+import AdminDashboardPage from "@/pages/AdminDashboardPage";
+import AdminLoginPage from "@/pages/AdminLoginPage";
 import ContactPage from "@/pages/ContactPage";
 import DbStatusPage from "@/pages/DbStatusPage";
 import FaqsPage from "@/pages/FaqsPage";
@@ -24,6 +26,8 @@ export function AppRoutes() {
       <Route path="/faqs" element={<FaqsPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/db" element={<DbStatusPage />} />
+      <Route path="/admin/login" element={<AdminLoginPage />} />
+      <Route path="/admin" element={<AdminDashboardPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

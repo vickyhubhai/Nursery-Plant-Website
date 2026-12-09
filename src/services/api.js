@@ -32,10 +32,11 @@ function buildUrl(endpoint, params = {}) {
   return url.toString();
 }
 
-async function request(endpoint, { method = "GET", params, body, signal } = {}) {
+async function request(endpoint, { method = "GET", params, body, headers: customHeaders, signal } = {}) {
   const url = buildUrl(endpoint, params);
   const headers = {
     Accept: "application/json",
+    ...(customHeaders || {}),
   };
 
   const options = {
@@ -188,6 +189,85 @@ export async function deleteDbRow({ password, table, pkValue, signal } = {}) {
   return request("/db.php", {
     method: "POST",
     body: { action: "delete", password: password || "", table, pkValue },
+    signal,
+  });
+}
+
+const ADMIN_TOKEN_KEY = "verdant_admin_token";
+
+export function getStoredAdminToken() {
+  try {
+    return window.localStorage.getItem(ADMIN_TOKEN_KEY) || window.sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setStoredAdminToken(token, remember = false) {
+  try {
+    window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+    window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    if (!token) return;
+    if (remember) {
+      window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    } else {
+      window.sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+    }
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+export function clearStoredAdminToken() {
+  setStoredAdminToken("", false);
+}
+
+/**
+ * Signs in to the Verdant Admin API and receives a signed Bearer token.
+ */
+export async function adminLogin({ email, password, remember = false, signal } = {}) {
+  const payload = await request("/admin.php", {
+    method: "POST",
+    body: { action: "login", email, password, remember },
+    signal,
+  });
+  return payload?.data || null;
+}
+
+/**
+ * Verifies the stored admin Bearer token.
+ */
+export async function adminVerify(token, { signal } = {}) {
+  const payload = await request("/admin.php", {
+    method: "POST",
+    body: { action: "verify" },
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+  return payload?.data || null;
+}
+
+/**
+ * Fetches full admin analytics, plants, gallery, enquiries, and audit logs.
+ */
+export async function fetchAdminOverview(token, { signal } = {}) {
+  const payload = await request("/admin.php", {
+    method: "POST",
+    body: { action: "overview" },
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+  return payload?.data || null;
+}
+
+/**
+ * Dispatches an authenticated admin mutation (create_plant, update_plant, etc.).
+ */
+export async function adminAction(token, body, { signal } = {}) {
+  return request("/admin.php", {
+    method: "POST",
+    body,
+    headers: { Authorization: `Bearer ${token}` },
     signal,
   });
 }

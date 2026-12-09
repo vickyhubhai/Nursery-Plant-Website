@@ -23,7 +23,7 @@ const studio = [
   { label: "FAQs", to: "/faqs" },
   { label: "Contact", to: "/contact" },
   { label: "Plant care guidance", to: "/services" },
-  { label: "Begin an enquiry", to: "/contact" },
+  { label: "Studio Admin", to: "/admin/login" },
 ];
 
 function scrollToTop() {
