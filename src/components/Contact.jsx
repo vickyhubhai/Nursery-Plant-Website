@@ -8,7 +8,7 @@ import { ArrowUpRight, CheckIcon, InstagramIcon, LeafIcon, MailIcon, PinterestIc
 import { MaskedLines, Reveal, botanicalEase } from "./Motion";
 import { SmartImage } from "./SmartImage";
 
-const STUDIO_EMAIL = "greatlordvicky185@gmail.com";
+const STUDIO_EMAIL = "thegreatlordvicky185@gmail.com";
 
 const initialValues = { name: "", email: "", subject: "", message: "" };
 

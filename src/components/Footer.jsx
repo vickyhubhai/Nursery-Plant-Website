@@ -69,7 +69,7 @@ export function Footer() {
               {[
                 { label: "Instagram", Icon: InstagramIcon, href: "https://www.instagram.com/itsvicky.root" },
                 { label: "Pinterest", Icon: PinterestIcon, href: "https://www.pinterest.com/" },
-                { label: "Email the studio", Icon: MailIcon, href: "mailto:greatlordvicky185@gmail.com" },
+                { label: "Email the studio", Icon: MailIcon, href: "mailto:thegreatlordvicky185@gmail.com" },
               ].map(({ label, Icon, href }) => (
                 <a
                   key={label}
@@ -122,10 +122,10 @@ export function Footer() {
           <Reveal delay={0.2} className="lg:col-span-3">
             <h2 className="eyebrow text-[8.5px] text-cream/35">Write to us</h2>
             <a
-              href="mailto:greatlordvicky185@gmail.com"
+              href="mailto:thegreatlordvicky185@gmail.com"
               className="group mt-4 inline-flex items-start gap-2 font-serif text-[1.25rem] leading-tight text-cream/90 transition-colors duration-300 hover:text-sage"
             >
-              greatlordvicky185@gmail.com
+              thegreatlordvicky185@gmail.com
               <ArrowUpRight className="mt-1 h-3.5 w-3.5 shrink-0 text-cream/40 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
             <p className="mt-3 max-w-[27ch] text-[11px] leading-relaxed text-cream/40">

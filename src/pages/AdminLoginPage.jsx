@@ -186,7 +186,7 @@ export default function AdminLoginPage() {
                         setEmail(event.target.value);
                         if (error) setError("");
                       }}
-                      placeholder="greatlordvicky185@gmail.com"
+                      placeholder="thegreatlordvicky185@gmail.com"
                       className="h-11 w-full border-b border-forest/25 bg-transparent text-[13px] text-forest outline-none transition-colors placeholder:text-forest/30 focus:border-botanical"
                     />
                   </div>
