@@ -37,7 +37,7 @@ module.exports = (env, argv) => {
     port: 3000,
     proxy: [
       {
-        context: ["/api"],
+        context: ["/api", "/products.php", "/gallery.php", "/services.php", "/contact.php", "/admin.php", "/db.php"],
         target: "https://nursery-plant-backend.onrender.com",
         changeOrigin: true,
         secure: true,

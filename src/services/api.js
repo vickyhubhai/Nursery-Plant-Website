@@ -1,7 +1,7 @@
 const DEFAULT_API_BASE_URL = "https://nursery-plant-backend.onrender.com/api";
 
 function getApiBaseUrl() {
-  const configured = process.env.REACT_APP_API_URL;
+  const configured = process.env.VITE_API_BASE_URL || process.env.REACT_APP_API_URL;
   const resolved =
     typeof configured === "string" && configured.trim() !== ""
       ? configured.trim().replace(/\/+$/, "")
@@ -97,13 +97,15 @@ async function request(endpoint, { method = "GET", params, body, headers: custom
 /**
  * Fetches the plant collection from the PHP/PostgreSQL API.
  */
-export async function fetchProducts({ search = "", category = "all", sort = "curated", featured, signal } = {}) {
+export async function fetchProducts({ search = "", category = "all", sort = "curated", featured, page, limit, signal } = {}) {
   const payload = await request("/products.php", {
     params: {
       search: search.trim() || undefined,
       category: category && category !== "all" ? category : undefined,
       sort: sort && sort !== "curated" ? sort : undefined,
       featured: featured === undefined ? undefined : String(Boolean(featured)),
+      page,
+      limit,
     },
     signal,
   });
@@ -111,6 +113,21 @@ export async function fetchProducts({ search = "", category = "all", sort = "cur
   return {
     plants: Array.isArray(payload?.data) ? payload.data : [],
     meta: payload?.meta || { total: 0, categories: [] },
+  };
+}
+
+/**
+ * Fetches studio services from the PHP/PostgreSQL API.
+ */
+export async function fetchServices({ limit, signal } = {}) {
+  const payload = await request("/services.php", {
+    params: { limit },
+    signal,
+  });
+
+  return {
+    services: Array.isArray(payload?.data) ? payload.data : [],
+    meta: payload?.meta || { total: 0 },
   };
 }
 
@@ -147,7 +164,7 @@ export async function fetchGallery({ category = "all", limit, signal } = {}) {
 /**
  * Submits a contact enquiry to the PHP/PostgreSQL API.
  */
-export async function submitContactInquiry({ name, email, subject, message, plantSlug }, { signal } = {}) {
+export async function submitContactInquiry({ name, email, subject, message, plantSlug, website = "" }, { signal } = {}) {
   return request("/contact.php", {
     method: "POST",
     body: {
@@ -156,6 +173,7 @@ export async function submitContactInquiry({ name, email, subject, message, plan
       subject,
       message,
       plantSlug: plantSlug || null,
+      website,
     },
     signal,
   });

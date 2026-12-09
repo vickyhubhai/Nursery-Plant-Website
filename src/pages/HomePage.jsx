@@ -9,42 +9,73 @@ import { Marquee } from "@/components/Marquee";
 import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
 import { PlantCard } from "@/components/PlantCard";
 import { SmartImage } from "@/components/SmartImage";
-import { features, galleryPhotos as defaultGalleryPhotos, plants as defaultPlants, services } from "@/data/content";
-import { fetchGallery, fetchProducts } from "@/services/api";
-
-const defaultFeatured = defaultPlants.filter((plant) => plant.featured).slice(0, 4);
-const previewServices = services.slice(0, 3);
+import { features } from "@/data/content";
+import { fetchGallery, fetchProducts, fetchServices } from "@/services/api";
 
 export default function HomePage() {
-  const [featured, setFeatured] = useState(defaultFeatured);
-  const [totalPlantsCount, setTotalPlantsCount] = useState(defaultPlants.length);
-  const [previewPhotos, setPreviewPhotos] = useState(defaultGalleryPhotos.slice(0, 6));
+  const [featured, setFeatured] = useState([]);
+  const [totalPlantsCount, setTotalPlantsCount] = useState(0);
+  const [plantsLoading, setPlantsLoading] = useState(true);
+  const [plantsError, setPlantsError] = useState("");
+
+  const [previewServices, setPreviewServices] = useState([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
+  const [servicesError, setServicesError] = useState("");
+
+  const [previewPhotos, setPreviewPhotos] = useState([]);
+  const [galleryLoading, setGalleryLoading] = useState(true);
+  const [galleryError, setGalleryError] = useState("");
+
+  const [retryToken, setRetryToken] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    fetchProducts({ signal: controller.signal })
-      .then(({ plants }) => {
-        if (plants.length > 0) {
-          setTotalPlantsCount(plants.length);
-          const nextFeatured = plants.filter((plant) => plant.featured).slice(0, 4);
-          if (nextFeatured.length > 0) setFeatured(nextFeatured);
-        }
+    setPlantsLoading(true);
+    setPlantsError("");
+    fetchProducts({ featured: true, limit: 4, signal: controller.signal })
+      .then(({ plants, meta }) => {
+        setFeatured(plants);
+        setTotalPlantsCount(meta?.total ?? plants.length);
       })
-      .catch(() => {
-        // Keep bundled fallback preview if API is offline
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setPlantsError(err?.message || "Unable to load featured plants.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setPlantsLoading(false);
       });
 
+    setServicesLoading(true);
+    setServicesError("");
+    fetchServices({ limit: 3, signal: controller.signal })
+      .then(({ services }) => {
+        setPreviewServices(services);
+      })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setServicesError(err?.message || "Unable to load services.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setServicesLoading(false);
+      });
+
+    setGalleryLoading(true);
+    setGalleryError("");
     fetchGallery({ limit: 6, signal: controller.signal })
       .then(({ photos }) => {
-        if (photos.length > 0) setPreviewPhotos(photos);
+        setPreviewPhotos(photos);
       })
-      .catch(() => {
-        // Keep bundled fallback gallery preview if API is offline
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setGalleryError(err?.message || "Unable to load gallery photographs.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setGalleryLoading(false);
       });
 
     return () => controller.abort();
-  }, []);
+  }, [retryToken]);
 
   return (
     <>
@@ -219,17 +250,43 @@ export default function HomePage() {
             </Reveal>
           </div>
 
-          <div className="mt-9 grid gap-x-5 gap-y-10 sm:mt-11 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
-            {featured.map((plant, index) => (
-              <Reveal key={plant.slug} delay={index * 0.06} y={20}>
-                <PlantCard plant={plant} index={index} />
-              </Reveal>
-            ))}
-          </div>
+          {plantsLoading ? (
+            <div aria-busy="true" className="mt-9 grid gap-x-5 gap-y-10 sm:mt-11 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="space-y-3">
+                  <div className="aspect-[4/5] w-full animate-pulse rounded-[3px] bg-sage-soft/55 motion-reduce:animate-none" />
+                  <div className="h-5 w-2/3 animate-pulse rounded bg-forest/10 motion-reduce:animate-none" />
+                </div>
+              ))}
+            </div>
+          ) : plantsError ? (
+            <div role="alert" className="mt-9 border-t border-forest/15 py-12 text-center">
+              <p className="font-serif text-xl italic text-forest/70">{plantsError}</p>
+              <button
+                type="button"
+                onClick={() => setRetryToken((c) => c + 1)}
+                className="mt-4 rounded-full border border-forest/20 px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-forest"
+              >
+                Try again
+              </button>
+            </div>
+          ) : featured.length === 0 ? (
+            <div className="mt-9 border-t border-forest/15 py-12 text-center">
+              <p className="font-serif text-xl italic text-forest/60">No featured plants are currently listed.</p>
+            </div>
+          ) : (
+            <div className="mt-9 grid gap-x-5 gap-y-10 sm:mt-11 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
+              {featured.map((plant, index) => (
+                <Reveal key={plant.slug} delay={index * 0.06} y={20}>
+                  <PlantCard plant={plant} index={index} />
+                </Reveal>
+              ))}
+            </div>
+          )}
 
           <Reveal className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-forest/12 pt-6">
             <p className="font-serif text-[15px] italic text-forest/45">
-              {totalPlantsCount} considered plants · More arriving with the seasons
+              {totalPlantsCount} featured plants · More arriving with the seasons
             </p>
             <CtaButton to="/products">Explore all collections</CtaButton>
           </Reveal>
@@ -277,32 +334,55 @@ export default function HomePage() {
 
           <div className="lg:col-span-7">
             <div className="border-t border-forest/15">
-              {previewServices.map((service, index) => (
-                <Reveal key={service.number} delay={index * 0.07} y={16}>
-                  <Link
-                    to="/services"
-                    className="group flex items-start gap-4 border-b border-forest/15 px-2 py-6 transition-colors duration-500 hover:bg-ivory/60 sm:gap-6 sm:px-4"
+              {servicesLoading ? (
+                <div aria-busy="true" className="space-y-4 py-6">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="h-20 animate-pulse bg-forest/8 motion-reduce:animate-none" />
+                  ))}
+                </div>
+              ) : servicesError ? (
+                <div role="alert" className="py-10 text-center">
+                  <p className="font-serif text-xl italic text-forest/70">{servicesError}</p>
+                  <button
+                    type="button"
+                    onClick={() => setRetryToken((c) => c + 1)}
+                    className="mt-4 rounded-full border border-forest/20 px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-forest"
                   >
-                    <span className="mt-1 w-6 shrink-0 font-serif text-[11px] italic text-botanical/70">
-                      {service.number}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-serif text-[1.45rem] leading-tight text-forest/80 transition-colors group-hover:text-forest sm:text-[1.7rem]">
-                        {service.title}
+                    Try again
+                  </button>
+                </div>
+              ) : previewServices.length === 0 ? (
+                <div className="py-10 text-center">
+                  <p className="font-serif text-xl italic text-forest/60">No services listed yet.</p>
+                </div>
+              ) : (
+                previewServices.map((service, index) => (
+                  <Reveal key={service.number} delay={index * 0.07} y={16}>
+                    <Link
+                      to="/services"
+                      className="group flex items-start gap-4 border-b border-forest/15 px-2 py-6 transition-colors duration-500 hover:bg-ivory/60 sm:gap-6 sm:px-4"
+                    >
+                      <span className="mt-1 w-6 shrink-0 font-serif text-[11px] italic text-botanical/70">
+                        {service.number}
                       </span>
-                      <span className="mt-1.5 block text-[9px] font-medium uppercase tracking-[0.14em] text-forest/38">
-                        {service.strapline}
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-serif text-[1.45rem] leading-tight text-forest/80 transition-colors group-hover:text-forest sm:text-[1.7rem]">
+                          {service.title}
+                        </span>
+                        <span className="mt-1.5 block text-[9px] font-medium uppercase tracking-[0.14em] text-forest/38">
+                          {service.strapline}
+                        </span>
+                        <span className="mt-2.5 block max-w-[46ch] text-[11.5px] leading-relaxed text-forest/50 sm:hidden">
+                          {service.description}
+                        </span>
                       </span>
-                      <span className="mt-2.5 block max-w-[46ch] text-[11.5px] leading-relaxed text-forest/50 sm:hidden">
-                        {service.description}
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/20 text-forest/50 transition-all duration-500 group-hover:border-forest group-hover:bg-forest group-hover:text-cream">
+                        <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
-                    </span>
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/20 text-forest/50 transition-all duration-500 group-hover:border-forest group-hover:bg-forest group-hover:text-cream">
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
-                  </Link>
-                </Reveal>
-              ))}
+                    </Link>
+                  </Reveal>
+                ))
+              )}
             </div>
             <Reveal delay={0.1} className="mt-5 flex flex-wrap items-center justify-between gap-4 px-2 sm:px-4">
               <p className="max-w-[36ch] text-[10.5px] leading-relaxed text-forest/45">
@@ -351,7 +431,26 @@ export default function HomePage() {
           </div>
 
           <div className="mt-9 sm:mt-11">
-            <GalleryGrid photos={previewPhotos} />
+            {galleryLoading ? (
+              <div aria-busy="true" className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+                {["aspect-[4/3]", "aspect-[4/5]", "aspect-[4/3]"].map((r, i) => (
+                  <div key={i} className={`mb-4 w-full animate-pulse rounded-[2px] bg-cream/10 motion-reduce:animate-none ${r}`} />
+                ))}
+              </div>
+            ) : galleryError ? (
+              <div role="alert" className="border-t border-cream/15 py-12 text-center">
+                <p className="font-serif text-xl italic text-cream/75">{galleryError}</p>
+                <button
+                  type="button"
+                  onClick={() => setRetryToken((c) => c + 1)}
+                  className="mt-4 rounded-full border border-cream/25 px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-cream"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <GalleryGrid photos={previewPhotos} />
+            )}
           </div>
 
           <Reveal className="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-cream/12 pt-5">

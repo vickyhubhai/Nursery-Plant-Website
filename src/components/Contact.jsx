@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { plants as fallbackPlants } from "@/data/content";
 import { ApiError, fetchProductBySlug, submitContactInquiry } from "@/services/api";
 import { cn } from "@/utils/cn";
 import { CtaButton, TextLink } from "./Button";
@@ -36,9 +35,8 @@ function validateField(field, value) {
 export function Contact() {
   const [searchParams] = useSearchParams();
   const plantSlug = searchParams.get("plant");
-  const [plant, setPlant] = useState(
-    () => fallbackPlants.find((item) => item.slug === plantSlug) || null
-  );
+  const [plant, setPlant] = useState(null);
+  const [honeypot, setHoneypot] = useState("");
 
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
@@ -55,17 +53,13 @@ export function Contact() {
     }
 
     const controller = new AbortController();
-    const localMatch = fallbackPlants.find((item) => item.slug === plantSlug) || null;
-    if (localMatch) {
-      setPlant(localMatch);
-    }
 
     fetchProductBySlug(plantSlug, { signal: controller.signal })
       .then((loaded) => {
         if (loaded) setPlant(loaded);
       })
       .catch(() => {
-        // Keep local fallback match if API is unreachable
+        if (!controller.signal.aborted) setPlant(null);
       });
 
     return () => controller.abort();
@@ -130,6 +124,7 @@ export function Contact() {
       subject: values.subject.trim(),
       message: values.message.trim(),
       plantSlug: plant?.slug || plantSlug || null,
+      website: honeypot,
     };
 
     setStatus("sending");
@@ -323,6 +318,18 @@ export function Contact() {
             </AnimatePresence>
 
             <form onSubmit={handleSubmit} noValidate aria-busy={status === "sending"} className="mt-5 space-y-4">
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(event) => setHoneypot(event.target.value)}
+                />
+              </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 {[
                   { name: "name", label: "Your name", type: "text", placeholder: "e.g. Aria Mehta", autoComplete: "name" },

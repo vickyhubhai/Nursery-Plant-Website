@@ -23,6 +23,7 @@ const TABS = [
   { id: "overview", label: "Overview" },
   { id: "plants", label: "Plant Collection" },
   { id: "gallery", label: "Gallery" },
+  { id: "services", label: "Services" },
   { id: "enquiries", label: "Enquiries CRM" },
   { id: "activity", label: "Activity & DB" },
 ];
@@ -169,6 +170,19 @@ function emptyGalleryDraft() {
   };
 }
 
+function emptyServiceDraft(nextNumber = "06") {
+  return {
+    number: nextNumber,
+    title: "",
+    strapline: "",
+    description: "",
+    image: "/images/service-consult.webp",
+    alt: "",
+    pointsText: "",
+    sortOrder: 0,
+  };
+}
+
 export default function AdminDashboardPage() {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
@@ -207,6 +221,10 @@ export default function AdminDashboardPage() {
   const [galleryModal, setGalleryModal] = useState(null); // { mode: 'create'|'edit', draft }
   const [galleryModalError, setGalleryModalError] = useState("");
   const [savingGallery, setSavingGallery] = useState(false);
+
+  const [serviceModal, setServiceModal] = useState(null); // { mode: 'create'|'edit', draft }
+  const [serviceModalError, setServiceModalError] = useState("");
+  const [savingService, setSavingService] = useState(false);
 
   const [confirmDelete, setConfirmDelete] = useState(null); // { type, id, ids, label }
   const [deleting, setDeleting] = useState(false);
@@ -266,21 +284,23 @@ export default function AdminDashboardPage() {
   }, [overview?.inquiries, selectedInquiryId]);
 
   useEffect(() => {
-    if (!plantModal && !galleryModal && !confirmDelete) return;
+    if (!plantModal && !galleryModal && !serviceModal && !confirmDelete) return;
     const onKey = (event) => {
       if (event.key === "Escape") {
         if (!savingPlant) setPlantModal(null);
         if (!savingGallery) setGalleryModal(null);
+        if (!savingService) setServiceModal(null);
         if (!deleting) setConfirmDelete(null);
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [plantModal, galleryModal, confirmDelete, savingPlant, savingGallery, deleting]);
+  }, [plantModal, galleryModal, serviceModal, confirmDelete, savingPlant, savingGallery, savingService, deleting]);
 
   const analytics = overview?.analytics;
   const plants = overview?.plants || [];
   const gallery = overview?.gallery || [];
+  const servicesList = overview?.services || [];
   const inquiries = overview?.inquiries || [];
   const logs = overview?.logs || [];
 
@@ -432,6 +452,48 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleSaveService = async (event) => {
+    event.preventDefault();
+    if (!serviceModal) return;
+
+    const d = serviceModal.draft;
+    if (!d.number.trim() || !d.title.trim() || !d.description.trim()) {
+      setServiceModalError("Number, title, and description are required.");
+      return;
+    }
+
+    setSavingService(true);
+    setServiceModalError("");
+
+    try {
+      const res = await adminAction(token, {
+        action: serviceModal.mode === "create" ? "create_service" : "update_service",
+        data: {
+          id: d.id,
+          number: d.number.trim(),
+          title: d.title.trim(),
+          strapline: d.strapline.trim(),
+          description: d.description.trim(),
+          image: d.image.trim() || "/images/service-consult.webp",
+          alt: d.alt.trim() || d.title.trim(),
+          points: String(d.pointsText || "")
+            .split(",")
+            .map((p) => p.trim())
+            .filter(Boolean),
+          sortOrder: Number(d.sortOrder) || 0,
+        },
+      });
+      setServiceModal(null);
+      setNotice(res?.message || "Service saved.");
+      await loadDashboard({ silent: true });
+    } catch (err) {
+      if (err?.status === 401) return handleUnauthorized();
+      setServiceModalError(err?.message || "Failed to save service.");
+    } finally {
+      setSavingService(false);
+    }
+  };
+
   const handleSaveInquiry = async (event) => {
     event.preventDefault();
     if (!selectedInquiry) return;
@@ -466,6 +528,8 @@ export default function AdminDashboardPage() {
         body = { action: "bulk_delete_plants", ids: confirmDelete.ids };
       } else if (confirmDelete.type === "gallery") {
         body = { action: "delete_gallery", id: confirmDelete.id };
+      } else if (confirmDelete.type === "service") {
+        body = { action: "delete_service", id: confirmDelete.id };
       } else if (confirmDelete.type === "inquiry") {
         body = { action: "delete_inquiry", id: confirmDelete.id };
       }
@@ -1164,6 +1228,87 @@ export default function AdminDashboardPage() {
                             Delete
                           </button>
                         </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* SERVICES TAB */}
+            {activeTab === "services" && (
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="font-serif text-3xl text-forest">
+                      Studio Services ({servicesList.length})
+                    </h2>
+                    <p className="text-[11.5px] text-forest/55">
+                      Manage consultation, care guidance, and greenery styling offerings.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServiceModalError("");
+                      const nextNum = String(servicesList.length + 1).padStart(2, "0");
+                      setServiceModal({ mode: "create", draft: emptyServiceDraft(nextNum) });
+                    }}
+                    className="rounded-full bg-forest px-5 py-2.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-cream hover:bg-botanical"
+                  >
+                    + Add Service
+                  </button>
+                </div>
+
+                <div className="grid gap-5 md:grid-cols-2">
+                  {servicesList.map((svc) => (
+                    <div key={svc.id} className="flex flex-col border border-forest/12 bg-cream">
+                      <div className="flex items-start gap-4 p-5">
+                        <img
+                          src={svc.image}
+                          alt={svc.alt}
+                          className="h-20 w-24 shrink-0 rounded-sm object-cover bg-sage-soft"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-botanical">
+                            {svc.number} · {svc.strapline}
+                          </span>
+                          <h3 className="mt-1 font-serif text-2xl text-forest">{svc.title}</h3>
+                          <p className="mt-2 line-clamp-3 text-[12px] leading-relaxed text-forest/65">
+                            {svc.description}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-auto flex items-center justify-end gap-2 border-t border-forest/10 px-5 py-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setServiceModalError("");
+                            setServiceModal({
+                              mode: "edit",
+                              draft: {
+                                ...svc,
+                                pointsText: Array.isArray(svc.points) ? svc.points.join(", ") : "",
+                              },
+                            });
+                          }}
+                          className="rounded-full border border-forest/20 px-3 py-1 text-[8.5px] font-semibold uppercase tracking-[0.12em] text-forest hover:bg-forest hover:text-cream"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmDelete({
+                              type: "service",
+                              id: svc.id,
+                              label: svc.title,
+                            })
+                          }
+                          className="rounded-full border border-earth/30 px-3 py-1 text-[8.5px] font-semibold uppercase tracking-[0.12em] text-earth hover:bg-earth hover:text-cream"
+                        >
+                          Delete
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -2023,6 +2168,172 @@ export default function AdminDashboardPage() {
                     className="rounded-full bg-forest px-6 py-2 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-cream hover:bg-botanical disabled:opacity-50"
                   >
                     {savingGallery ? "Saving…" : "Save Frame"}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* SERVICE CREATE / EDIT MODAL */}
+      <AnimatePresence>
+        {serviceModal && (
+          <motion.div
+            className="fixed inset-0 z-[115] flex items-center justify-center bg-forest/70 px-4 py-6 backdrop-blur-sm"
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduce ? undefined : { opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="service-modal-title"
+          >
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: 8 }}
+              transition={{ duration: 0.25, ease: botanicalEase }}
+              className="w-full max-w-lg border border-forest/15 bg-ivory shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-forest/12 px-6 py-4">
+                <h3 id="service-modal-title" className="font-serif text-2xl text-forest">
+                  {serviceModal.mode === "create" ? "Add Studio Service" : `Edit ${serviceModal.draft.title}`}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => !savingService && setServiceModal(null)}
+                  aria-label="Close service modal"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-forest/15 text-forest/60 hover:bg-forest hover:text-cream"
+                >
+                  <CloseIcon className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveService} className="space-y-4 px-6 py-5">
+                {serviceModalError && (
+                  <div role="alert" className="border border-earth/30 bg-earth/10 px-3 py-2 text-[11.5px] text-earth">
+                    {serviceModalError}
+                  </div>
+                )}
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.14em] text-forest/60">
+                      Number *
+                    </label>
+                    <input
+                      type="text"
+                      value={serviceModal.draft.number}
+                      onChange={(e) =>
+                        setServiceModal((prev) => ({
+                          ...prev,
+                          draft: { ...prev.draft, number: e.target.value },
+                        }))
+                      }
+                      className="h-9 w-full border border-forest/20 bg-cream px-3 text-[12px] text-forest outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.14em] text-forest/60">
+                      Title *
+                    </label>
+                    <input
+                      type="text"
+                      value={serviceModal.draft.title}
+                      onChange={(e) =>
+                        setServiceModal((prev) => ({
+                          ...prev,
+                          draft: { ...prev.draft, title: e.target.value },
+                        }))
+                      }
+                      className="h-9 w-full border border-forest/20 bg-cream px-3 text-[12px] text-forest outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.14em] text-forest/60">
+                    Strapline
+                  </label>
+                  <input
+                    type="text"
+                    value={serviceModal.draft.strapline}
+                    onChange={(e) =>
+                      setServiceModal((prev) => ({
+                        ...prev,
+                        draft: { ...prev.draft, strapline: e.target.value },
+                      }))
+                    }
+                    className="h-9 w-full border border-forest/20 bg-cream px-3 text-[12px] text-forest outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.14em] text-forest/60">
+                    Description *
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={serviceModal.draft.description}
+                    onChange={(e) =>
+                      setServiceModal((prev) => ({
+                        ...prev,
+                        draft: { ...prev.draft, description: e.target.value },
+                      }))
+                    }
+                    className="w-full border border-forest/20 bg-cream px-3 py-2 text-[12px] text-forest outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.14em] text-forest/60">
+                    Image Path
+                  </label>
+                  <input
+                    type="text"
+                    value={serviceModal.draft.image}
+                    onChange={(e) =>
+                      setServiceModal((prev) => ({
+                        ...prev,
+                        draft: { ...prev.draft, image: e.target.value },
+                      }))
+                    }
+                    className="h-9 w-full border border-forest/20 bg-cream px-3 text-[12px] text-forest outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.14em] text-forest/60">
+                    Key Points (comma separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={serviceModal.draft.pointsText}
+                    onChange={(e) =>
+                      setServiceModal((prev) => ({
+                        ...prev,
+                        draft: { ...prev.draft, pointsText: e.target.value },
+                      }))
+                    }
+                    className="h-9 w-full border border-forest/20 bg-cream px-3 text-[12px] text-forest outline-none"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-3 border-t border-forest/12 pt-4">
+                  <button
+                    type="button"
+                    disabled={savingService}
+                    onClick={() => setServiceModal(null)}
+                    className="rounded-full border border-forest/20 px-5 py-2 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-forest/70"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingService}
+                    className="rounded-full bg-forest px-6 py-2 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-cream hover:bg-botanical disabled:opacity-50"
+                  >
+                    {savingService ? "Saving…" : "Save Service"}
                   </button>
                 </div>
               </form>

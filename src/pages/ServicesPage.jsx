@@ -1,9 +1,10 @@
+import { useEffect, useState } from "react";
 import { CtaButton, TextLink } from "@/components/Button";
 import { CheckIcon, LeafIcon } from "@/components/Icons";
 import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
 import { PageIntro } from "@/components/PageIntro";
 import { SmartImage } from "@/components/SmartImage";
-import { services } from "@/data/content";
+import { fetchServices } from "@/services/api";
 import { cn } from "@/utils/cn";
 
 const process = [
@@ -25,6 +26,33 @@ const process = [
 ];
 
 export default function ServicesPage() {
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryToken, setRetryToken] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+
+    fetchServices({ signal: controller.signal })
+      .then(({ services: loaded }) => {
+        setServices(loaded);
+      })
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setError(err?.message || "Unable to load studio services right now.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [retryToken]);
+
   return (
     <>
       <PageIntro
@@ -69,49 +97,89 @@ export default function ServicesPage() {
             </p>
           </div>
 
-          <div className="mt-10 space-y-12 sm:mt-14 sm:space-y-16">
-            {services.map((service, index) => (
-              <Reveal key={service.number} y={22}>
-                <article className="grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
-                  <div className={cn("relative lg:col-span-6", index % 2 === 1 && "lg:order-2")}>
-                    <div className="overflow-hidden rounded-tl-[70px] bg-sage-soft sm:rounded-tl-[100px]">
-                      <SmartImage
-                        src={service.image}
-                        alt={service.alt}
-                        className="aspect-[4/3] w-full sm:aspect-[16/11]"
-                        imgClassName="transition-transform duration-[1500ms] ease-out hover:scale-[1.04]"
-                        sizes="(min-width: 1024px) 48vw, 92vw"
-                      />
+          {loading ? (
+            <div aria-busy="true" aria-label="Loading studio services" className="mt-10 space-y-12 sm:mt-14">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <div key={index} className="grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
+                  <div className="aspect-[4/3] w-full animate-pulse rounded-tl-[70px] bg-sage-soft/55 lg:col-span-6 motion-reduce:animate-none" />
+                  <div className="space-y-3 lg:col-span-6">
+                    <div className="h-4 w-32 animate-pulse rounded bg-forest/10 motion-reduce:animate-none" />
+                    <div className="h-9 w-2/3 animate-pulse rounded bg-forest/10 motion-reduce:animate-none" />
+                    <div className="h-20 w-full animate-pulse rounded bg-forest/8 motion-reduce:animate-none" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : error ? (
+            <div role="alert" className="mt-10 border-t border-forest/15 py-16 text-center">
+              <LeafIcon className="mx-auto h-8 w-8 text-earth/55" />
+              <p className="mt-4 font-serif text-2xl italic text-forest/70">
+                Studio services could not be reached.
+              </p>
+              <p className="mt-2 text-[11.5px] text-forest/50">{error}</p>
+              <button
+                type="button"
+                onClick={() => setRetryToken((count) => count + 1)}
+                className="mt-5 rounded-full border border-forest/20 px-5 py-2.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-forest transition-colors hover:border-forest hover:bg-forest hover:text-cream"
+              >
+                Try again
+              </button>
+            </div>
+          ) : services.length === 0 ? (
+            <div className="mt-10 border-t border-forest/15 py-16 text-center">
+              <LeafIcon className="mx-auto h-8 w-8 text-botanical/45" />
+              <p className="mt-4 font-serif text-2xl italic text-forest/65">
+                No studio services are published right now.
+              </p>
+              <p className="mt-2 text-[11.5px] text-forest/45">
+                Please contact the studio directly to discuss consultations and plant care.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-10 space-y-12 sm:mt-14 sm:space-y-16">
+              {services.map((service, index) => (
+                <Reveal key={service.number} y={22}>
+                  <article className="grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
+                    <div className={cn("relative lg:col-span-6", index % 2 === 1 && "lg:order-2")}>
+                      <div className="overflow-hidden rounded-tl-[70px] bg-sage-soft sm:rounded-tl-[100px]">
+                        <SmartImage
+                          src={service.image}
+                          alt={service.alt}
+                          className="aspect-[4/3] w-full sm:aspect-[16/11]"
+                          imgClassName="transition-transform duration-[1500ms] ease-out hover:scale-[1.04]"
+                          sizes="(min-width: 1024px) 48vw, 92vw"
+                        />
+                      </div>
+                      <span className="absolute -bottom-3 right-4 flex h-12 w-12 items-center justify-center rounded-full border border-forest/10 bg-ivory font-serif text-[13px] italic text-botanical shadow-md">
+                        {service.number}
+                      </span>
                     </div>
-                    <span className="absolute -bottom-3 right-4 flex h-12 w-12 items-center justify-center rounded-full border border-forest/10 bg-ivory font-serif text-[13px] italic text-botanical shadow-md">
-                      {service.number}
-                    </span>
-                  </div>
 
-                  <div className={cn("lg:col-span-6", index % 2 === 1 ? "lg:order-1 lg:pr-6" : "lg:pl-6")}>
-                    <span className="eyebrow text-[8px] text-botanical/60">{service.strapline}</span>
-                    <h3 className="mt-2 font-serif text-[1.8rem] leading-[1.08] text-forest sm:text-[2.3rem]">
-                      {service.title}
-                    </h3>
-                    <p className="mt-3 max-w-[48ch] text-[12.5px] leading-relaxed text-forest/58">
-                      {service.description}
-                    </p>
-                    <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-                      {service.points.map((point) => (
-                        <li key={point} className="flex items-center gap-1.5 text-[10px] font-medium text-forest/60">
-                          <CheckIcon className="h-3.5 w-3.5 text-botanical/70" />
-                          {point}
-                        </li>
-                      ))}
-                    </ul>
-                    <TextLink to="/contact" className="mt-5">
-                      Enquire about this service
-                    </TextLink>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+                    <div className={cn("lg:col-span-6", index % 2 === 1 ? "lg:order-1 lg:pr-6" : "lg:pl-6")}>
+                      <span className="eyebrow text-[8px] text-botanical/60">{service.strapline}</span>
+                      <h3 className="mt-2 font-serif text-[1.8rem] leading-[1.08] text-forest sm:text-[2.3rem]">
+                        {service.title}
+                      </h3>
+                      <p className="mt-3 max-w-[48ch] text-[12.5px] leading-relaxed text-forest/58">
+                        {service.description}
+                      </p>
+                      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                        {(service.points || []).map((point) => (
+                          <li key={point} className="flex items-center gap-1.5 text-[10px] font-medium text-forest/60">
+                            <CheckIcon className="h-3.5 w-3.5 text-botanical/70" />
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                      <TextLink to="/contact" className="mt-5">
+                        Enquire about this service
+                      </TextLink>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
