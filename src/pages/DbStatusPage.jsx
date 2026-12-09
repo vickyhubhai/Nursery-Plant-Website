@@ -110,6 +110,7 @@ export default function DbStatusPage() {
   const [actionNotice, setActionNotice] = useState("");
 
   const [activeTable, setActiveTable] = useState("");
+  const [loadingTable, setLoadingTable] = useState(false);
   const [rowQuery, setRowQuery] = useState("");
 
   // Row editor modal state (create | update)
@@ -154,7 +155,7 @@ export default function DbStatusPage() {
     return () => document.removeEventListener("keydown", onKey);
   }, [editorState, deleteTarget, savingRow, deletingRow]);
 
-  const loadStorage = async (pass, { isInitialUnlock = false, silent = false } = {}) => {
+  const loadStorage = async (pass, { isInitialUnlock = false, silent = false, table = activeTable } = {}) => {
     if (isInitialUnlock) {
       setUnlocking(true);
       setAuthError("");
@@ -164,16 +165,15 @@ export default function DbStatusPage() {
     }
 
     try {
-      const result = await fetchDbStorage({ password: pass });
+      const result = await fetchDbStorage({ password: pass, table: table || undefined });
       setData(result);
       setUnlockedPassword(pass);
       setPasswordInput("");
       const availableTables = result?.database?.tableData || [];
       setActiveTable((current) => {
-        if (current && availableTables.some((t) => t.name === current)) {
-          return current;
-        }
-        return availableTables[0]?.name || "";
+        if (table && availableTables.some((t) => t.name === table)) return table;
+        if (current && availableTables.some((t) => t.name === current)) return current;
+        return result?.database?.activeTable || availableTables[0]?.name || "";
       });
     } catch (err) {
       if (err?.status === 401) {
@@ -189,6 +189,19 @@ export default function DbStatusPage() {
     } finally {
       setUnlocking(false);
       setLoading(false);
+    }
+  };
+
+  const handleSelectTableTab = async (tbl) => {
+    setActiveTable(tbl.name);
+    setRowQuery("");
+    if (tbl.loaded === false && unlockedPassword) {
+      setLoadingTable(true);
+      try {
+        await loadStorage(unlockedPassword, { silent: true, table: tbl.name });
+      } finally {
+        setLoadingTable(false);
+      }
     }
   };
 
@@ -999,10 +1012,7 @@ export default function DbStatusPage() {
                         <button
                           key={tbl.name}
                           type="button"
-                          onClick={() => {
-                            setActiveTable(tbl.name);
-                            setRowQuery("");
-                          }}
+                          onClick={() => handleSelectTableTab(tbl)}
                           aria-pressed={active}
                           className={cn(
                             "shrink-0 rounded-full border px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.12em] transition-colors",
@@ -1049,7 +1059,11 @@ export default function DbStatusPage() {
                       </div>
 
                       <div className="mt-4 max-h-[540px] overflow-auto border border-forest/12 bg-cream">
-                        {filteredTableRows.length === 0 ? (
+                        {loadingTable ? (
+                          <div className="py-12 text-center text-[12px] text-forest/55">
+                            Loading rows from <strong>{selectedTableData.name}</strong>…
+                          </div>
+                        ) : filteredTableRows.length === 0 ? (
                           <div className="py-12 text-center text-[12px] text-forest/55">
                             No rows found in <strong>{selectedTableData.name}</strong>.
                           </div>

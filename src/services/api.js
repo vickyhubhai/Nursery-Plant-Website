@@ -151,10 +151,10 @@ export async function submitContactInquiry({ name, email, subject, message, plan
 /**
  * Fetches PostgreSQL database storage, live table data, and every project file's storage size.
  */
-export async function fetchDbStorage({ password, signal } = {}) {
+export async function fetchDbStorage({ password, table, signal } = {}) {
   const payload = await request("/db.php", {
     method: "POST",
-    body: { action: "inspect", password: password || "" },
+    body: { action: "inspect", password: password || "", table: table || undefined },
     signal,
   });
   return payload?.data || null;
