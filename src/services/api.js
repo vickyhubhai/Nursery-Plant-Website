@@ -2,10 +2,23 @@ const DEFAULT_API_BASE_URL = "https://nursery-plant-backend.onrender.com/api";
 
 function getApiBaseUrl() {
   const configured = process.env.REACT_APP_API_URL;
-  if (typeof configured === "string" && configured.trim() !== "") {
-    return configured.trim().replace(/\/+$/, "");
+  const resolved =
+    typeof configured === "string" && configured.trim() !== ""
+      ? configured.trim().replace(/\/+$/, "")
+      : DEFAULT_API_BASE_URL;
+
+  // In local webpack-dev-server, proxy remote HTTPS backends via /api to avoid browser CORS blocks
+  if (
+    process.env.NODE_ENV === "development" &&
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") &&
+    window.location.port === "3000" &&
+    resolved.startsWith("https://")
+  ) {
+    return "/api";
   }
-  return DEFAULT_API_BASE_URL;
+
+  return resolved;
 }
 
 export class ApiError extends Error {

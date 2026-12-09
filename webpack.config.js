@@ -35,6 +35,14 @@ module.exports = (env, argv) => {
     hot: true,
     open: true,
     port: 3000,
+    proxy: [
+      {
+        context: ["/api"],
+        target: "https://nursery-plant-backend.onrender.com",
+        changeOrigin: true,
+        secure: true,
+      },
+    ],
     static: {
       directory: path.join(__dirname, "public"),
       publicPath: "/",
