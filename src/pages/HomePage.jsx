@@ -1,18 +1,39 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CtaButton, TextLink } from "@/components/Button";
+import { CinematicVideo } from "@/components/CinematicVideo";
 import { CtaBanner } from "@/components/CtaBanner";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import { GalleryGrid } from "@/components/Gallery";
 import { Hero } from "@/components/Hero";
-import { ArrowUpRight, featureIcon, LeafIcon } from "@/components/Icons";
+import { ArrowUpRight, featureIcon, LeafIcon, QuoteMark } from "@/components/Icons";
 import { Marquee } from "@/components/Marquee";
 import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
+import { PageMeta } from "@/components/PageMeta";
 import { PlantCard } from "@/components/PlantCard";
 import { SmartImage } from "@/components/SmartImage";
-import { features } from "@/data/content";
-import { fetchGallery, fetchProducts, fetchServices } from "@/services/api";
+import { useSiteSettings } from "@/context/SiteSettingsContext";
+import {
+  botanicalCollections,
+  faqs as fallbackFaqs,
+  features,
+  plantCareGuides,
+} from "@/data/content";
+import {
+  fetchFaqs,
+  fetchGallery,
+  fetchProducts,
+  fetchServices,
+  fetchTestimonials,
+} from "@/services/api";
 
+/**
+ * Module Owner: Vicky
+ * Complete editorial homepage integrating Laxman's About, Why Choose Us,
+ * Featured Plants, Services, and Footer modules.
+ */
 export default function HomePage() {
+  const { settings } = useSiteSettings();
   const [featured, setFeatured] = useState([]);
   const [totalPlantsCount, setTotalPlantsCount] = useState(0);
   const [plantsLoading, setPlantsLoading] = useState(true);
@@ -25,6 +46,9 @@ export default function HomePage() {
   const [previewPhotos, setPreviewPhotos] = useState([]);
   const [galleryLoading, setGalleryLoading] = useState(true);
   const [galleryError, setGalleryError] = useState("");
+
+  const [previewFaqs, setPreviewFaqs] = useState(fallbackFaqs.slice(0, 4));
+  const [testimonials, setTestimonials] = useState([]);
 
   const [retryToken, setRetryToken] = useState(0);
 
@@ -49,9 +73,7 @@ export default function HomePage() {
     setServicesLoading(true);
     setServicesError("");
     fetchServices({ limit: 3, signal: controller.signal })
-      .then(({ services }) => {
-        setPreviewServices(services);
-      })
+      .then(({ services }) => setPreviewServices(services))
       .catch((err) => {
         if (err?.name === "AbortError") return;
         setServicesError(err?.message || "Unable to load services.");
@@ -63,9 +85,7 @@ export default function HomePage() {
     setGalleryLoading(true);
     setGalleryError("");
     fetchGallery({ limit: 6, signal: controller.signal })
-      .then(({ photos }) => {
-        setPreviewPhotos(photos);
-      })
+      .then(({ photos }) => setPreviewPhotos(photos))
       .catch((err) => {
         if (err?.name === "AbortError") return;
         setGalleryError(err?.message || "Unable to load gallery photographs.");
@@ -74,15 +94,97 @@ export default function HomePage() {
         if (!controller.signal.aborted) setGalleryLoading(false);
       });
 
+    fetchFaqs({ signal: controller.signal })
+      .then((list) => {
+        if (Array.isArray(list) && list.length > 0) setPreviewFaqs(list.slice(0, 4));
+      })
+      .catch(() => {});
+
+    fetchTestimonials({ signal: controller.signal })
+      .then((list) => {
+        if (Array.isArray(list)) setTestimonials(list.slice(0, 3));
+      })
+      .catch(() => {});
+
     return () => controller.abort();
   }, [retryToken]);
 
   return (
     <>
+      <PageMeta
+        title={settings.seo_default_title || "Verdant — Botanical Nursery & Atelier"}
+        description={
+          settings.seo_default_description ||
+          "Discover thoughtfully curated houseplants, botanical styling services, and honest plant care guidance from Verdant."
+        }
+        path="/"
+      />
+
       <Hero />
       <Marquee />
 
-      {/* About preview */}
+      {/* Featured Botanical Collections */}
+      <section aria-labelledby="home-collections-heading" className="bg-ivory py-16 sm:py-20">
+        <div className="container-edge">
+          <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <SectionTag index="00" className="mb-3">
+                Curated collections
+              </SectionTag>
+              <MaskedLines
+                as="h2"
+                id="home-collections-heading"
+                className="serif-display text-[clamp(2rem,4vw,3.1rem)] text-forest"
+                lines={[<>Spaces, <span className="italic-accent text-botanical">considered.</span></>]}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-5">
+              <TextLink to="/categories">Browse categories</TextLink>
+              <TextLink to="/collections">All collections</TextLink>
+            </div>
+          </div>
+
+          <div className="row g-4">
+            {botanicalCollections.map((col, index) => (
+              <div key={col.slug} className="col-12 col-sm-6 col-lg-3">
+                <Reveal delay={index * 0.05} className="h-100">
+                  <Link
+                    to="/collections"
+                    className="group flex h-100 flex-col overflow-hidden rounded-sm border border-forest/12 bg-cream transition-colors hover:border-botanical/45"
+                  >
+                    <SmartImage
+                      src={col.image}
+                      alt={col.alt}
+                      className="aspect-[4/3] w-full"
+                      imgClassName="transition-transform duration-1000 group-hover:scale-[1.04]"
+                    />
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <span className="font-serif text-[10px] italic tracking-[0.16em] text-botanical">
+                          {col.number}
+                        </span>
+                        <h3 className="mt-1 font-serif text-xl text-forest group-hover:text-botanical">
+                          {col.title}
+                        </h3>
+                        <p className="mt-1.5 text-[11.5px] leading-relaxed text-forest/60">
+                          {col.subtitle}
+                        </p>
+                      </div>
+                      <span className="mt-3 inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-botanical">
+                        Explore Collection <ArrowUpRight className="h-3 w-3" />
+                      </span>
+                    </div>
+                  </Link>
+                </Reveal>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <CinematicVideo />
+
+      {/* About preview (Laxman) */}
       <section aria-labelledby="home-about-heading" className="relative overflow-hidden bg-cream py-20 sm:py-24 lg:py-28">
         <div
           aria-hidden="true"
@@ -91,7 +193,7 @@ export default function HomePage() {
         <div className="container-edge relative z-10 grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-14">
           <div className="relative lg:col-span-6">
             <Reveal className="relative sm:pl-5">
-              <div className="overflow-hidden rounded-tl-[110px] shadow-[0_30px_70px_-50px_rgba(36,35,33,0.7)]">
+              <div className="overflow-hidden rounded-tl-[110px] shadow-[0_30px_70px_-50px_rgba(16,42,34,0.7)]">
                 <SmartImage
                   src="/images/about-palm.webp"
                   alt="Sunlit palm fronds reaching toward the glass roof of a botanical greenhouse"
@@ -101,7 +203,7 @@ export default function HomePage() {
               </div>
               <Reveal
                 delay={0.15}
-                className="absolute -bottom-8 right-0 w-[42%] min-w-[140px] border-[5px] border-cream shadow-[0_24px_50px_-30px_rgba(36,35,33,0.65)] sm:-right-2"
+                className="absolute -bottom-8 right-0 w-[42%] min-w-[140px] border-[5px] border-cream shadow-[0_24px_50px_-30px_rgba(16,42,34,0.65)] sm:-right-2"
               >
                 <SmartImage
                   src="/images/jade-plant.webp"
@@ -109,7 +211,7 @@ export default function HomePage() {
                   className="aspect-[3/4] w-full"
                 />
               </Reveal>
-              <div className="absolute left-0 top-8 flex h-16 w-16 items-center justify-center rounded-full border border-forest/10 bg-ivory shadow-md">
+              <div className="glass-surface absolute left-0 top-8 flex h-16 w-16 items-center justify-center rounded-full">
                 <LeafIcon className="h-6 w-6 text-botanical" />
               </div>
             </Reveal>
@@ -117,24 +219,23 @@ export default function HomePage() {
 
           <div className="lg:col-span-6 lg:pl-6">
             <SectionTag index="01" className="mb-5">
-              The atelier
+              About Verdant
             </SectionTag>
             <MaskedLines
               as="h2"
               id="home-about-heading"
               className="serif-display section-display text-forest"
               lines={[
-                <>Where nature</>,
+                <>Rooted in Nature.</>,
                 <>
-                  meets <span className="italic-accent text-botanical">design.</span>
+                  Designed for <span className="italic-accent text-botanical">Living.</span>
                 </>,
               ]}
             />
             <Reveal delay={0.15} className="mt-6 max-w-[480px] space-y-4">
               <p className="body-copy">
-                We see plants as more than decoration. They are living sculpture — quiet presences
-                that soften a room, slow the pace, and remind us to care for something beyond
-                ourselves.
+                {settings.about_story ||
+                  "We see plants as more than decoration. They are living sculpture — quiet presences that soften a room, slow the pace, and remind us to care for something beyond ourselves."}
               </p>
               <p className="body-copy">
                 Verdant is a botanical lifestyle atelier built on a simple belief: a beautiful
@@ -153,7 +254,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why highlights */}
+      {/* Why highlights (Laxman) */}
       <section aria-labelledby="home-why-heading" className="relative overflow-hidden bg-forest py-20 text-cream sm:py-24">
         <div
           aria-hidden="true"
@@ -163,7 +264,7 @@ export default function HomePage() {
           <div className="grid gap-7 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
               <SectionTag index="02" light className="mb-5">
-                Why Verdant
+                Why Choose Us
               </SectionTag>
               <MaskedLines
                 as="h2"
@@ -222,13 +323,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured plants */}
+      {/* Featured plants (Laxman) */}
       <section aria-labelledby="home-plants-heading" className="relative overflow-hidden bg-ivory py-20 sm:py-24">
         <div className="container-edge relative z-10">
           <div className="grid gap-7 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
               <SectionTag index="03" className="mb-5">
-                Featured collection
+                Featured plants
               </SectionTag>
               <MaskedLines
                 as="h2"
@@ -288,17 +389,20 @@ export default function HomePage() {
             <p className="font-serif text-[15px] italic text-forest/45">
               {totalPlantsCount} featured plants · More arriving with the seasons
             </p>
-            <CtaButton to="/products">Explore all collections</CtaButton>
+            <div className="flex flex-wrap items-center gap-4">
+              <TextLink to="/featured-plants">View all featured</TextLink>
+              <CtaButton to="/products">Explore all collections</CtaButton>
+            </div>
           </Reveal>
         </div>
       </section>
 
-      {/* Services preview */}
+      {/* Services preview (Laxman) */}
       <section aria-labelledby="home-services-heading" className="relative overflow-hidden bg-cream py-20 sm:py-24">
         <div className="container-edge relative z-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
             <SectionTag index="04" className="mb-5">
-              The services
+              Botanical services
             </SectionTag>
             <MaskedLines
               as="h2"
@@ -394,14 +498,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Gallery preview */}
+      {/* Gallery preview (Vicky) */}
       <section aria-labelledby="home-gallery-heading" className="relative overflow-hidden bg-forest py-20 text-cream sm:py-24">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-60"
           style={{
             background:
-              "radial-gradient(55% 60% at 5% 0%, rgba(197,164,119,0.12) 0%, transparent 65%), radial-gradient(45% 55% at 95% 100%, rgba(150,124,92,0.5) 0%, transparent 70%)",
+              "radial-gradient(55% 60% at 5% 0%, rgba(185,154,101,0.12) 0%, transparent 65%), radial-gradient(45% 55% at 95% 100%, rgba(49,92,67,0.45) 0%, transparent 70%)",
           }}
         />
         <div className="container-edge relative z-10">
@@ -459,6 +563,137 @@ export default function HomePage() {
               Explore gallery
             </CtaButton>
           </Reveal>
+        </div>
+      </section>
+
+      {/* Plant Care & Botanical Journal Preview */}
+      <section aria-labelledby="home-care-heading" className="bg-ivory py-20 sm:py-24">
+        <div className="container-edge">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <SectionTag index="06" className="mb-4">
+                Plant care &amp; journal
+              </SectionTag>
+              <MaskedLines
+                as="h2"
+                id="home-care-heading"
+                className="serif-display section-display text-forest"
+                lines={[<>Practical care, <span className="italic-accent text-botanical">clearly told.</span></>]}
+              />
+            </div>
+            <div className="flex flex-wrap gap-5">
+              <TextLink to="/plant-care">Read plant care guides</TextLink>
+              <TextLink to="/journal">Open botanical journal</TextLink>
+            </div>
+          </div>
+
+          <div className="row g-4">
+            {plantCareGuides.slice(0, 3).map((guide, i) => (
+              <div key={guide.id} className="col-12 col-md-4">
+                <Reveal delay={i * 0.06} className="h-100">
+                  <Link
+                    to={`/plant-care#${guide.id}`}
+                    className="group flex h-100 flex-col justify-between rounded-sm border border-forest/12 bg-cream p-6 transition-colors hover:border-botanical"
+                  >
+                    <div>
+                      <span className="font-serif text-xs italic text-botanical">{guide.number}</span>
+                      <h3 className="mt-3 font-serif text-2xl text-forest group-hover:text-botanical">
+                        {guide.title}
+                      </h3>
+                      <p className="mt-2 text-[12.5px] leading-relaxed text-forest/62">
+                        {guide.summary}
+                      </p>
+                    </div>
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-botanical">
+                      Learn More <ArrowUpRight className="h-3.5 w-3.5" />
+                    </span>
+                  </Link>
+                </Reveal>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Preview (strictly genuine — renders approved DB testimonials or honest invitation) */}
+      <section aria-labelledby="home-testimonials-heading" className="border-t border-forest/12 bg-cream py-16 sm:py-20">
+        <div className="container-edge">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <SectionTag index="07" className="mb-3">
+                Community voices
+              </SectionTag>
+              <h2 id="home-testimonials-heading" className="serif-display text-[clamp(2rem,4vw,3rem)] text-forest">
+                Notes from <span className="italic-accent text-botanical">real homes.</span>
+              </h2>
+            </div>
+            <TextLink to="/testimonials">Share your experience</TextLink>
+          </div>
+
+          {testimonials.length > 0 ? (
+            <div className="row g-4">
+              {testimonials.map((t, i) => (
+                <div key={t.id || i} className="col-12 col-md-4">
+                  <Reveal delay={i * 0.05} className="h-100">
+                    <blockquote className="flex h-100 flex-col justify-between rounded-sm border border-forest/12 bg-ivory p-6">
+                      <div>
+                        <QuoteMark className="h-4 w-5 text-botanical/45" />
+                        <p className="mt-3 font-serif text-lg leading-relaxed text-forest">
+                          “{t.quote}”
+                        </p>
+                      </div>
+                      <footer className="mt-5 border-t border-forest/10 pt-3 text-[10px] uppercase tracking-[0.13em] text-forest/55">
+                        <strong className="font-semibold text-forest">{t.authorName}</strong> · {t.roleOrContext}
+                      </footer>
+                    </blockquote>
+                  </Reveal>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="glass-surface flex flex-col items-start justify-between gap-4 rounded-sm p-6 sm:flex-row sm:items-center sm:p-8">
+              <div className="max-w-[56ch]">
+                <p className="font-serif text-2xl text-forest">
+                  Genuine visitor notes are published as the studio receives them.
+                </p>
+                <p className="mt-2 text-[12px] leading-relaxed text-forest/62">
+                  We never fabricate reviews or ratings. If Verdant has helped you choose or care for a plant, we would love to hear from you.
+                </p>
+              </div>
+              <CtaButton to="/testimonials" variant="outline">
+                Leave a Visitor Note
+              </CtaButton>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* FAQ Preview (Vicky) */}
+      <section aria-labelledby="home-faq-heading" className="border-t border-forest/12 bg-ivory py-20 sm:py-24">
+        <div className="container-edge grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-4">
+            <SectionTag index="08" className="mb-4">
+              Common questions
+            </SectionTag>
+            <MaskedLines
+              as="h2"
+              id="home-faq-heading"
+              className="serif-display text-[clamp(2rem,4vw,3.1rem)] text-forest"
+              lines={[<>Before you <span className="italic-accent text-botanical">choose.</span></>]}
+            />
+            <p className="body-copy mt-4 max-w-[34ch]">
+              Clear answers to the questions visitors ask most often about light, watering, and studio consultations.
+            </p>
+            <div className="mt-6">
+              <CtaButton to="/faqs" variant="outline">
+                View All FAQs
+              </CtaButton>
+            </div>
+          </div>
+
+          <div className="lg:col-span-8">
+            <FaqAccordion items={previewFaqs} defaultOpen={0} idPrefix="home-faq" />
+          </div>
         </div>
       </section>
 

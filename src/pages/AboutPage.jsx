@@ -2,6 +2,7 @@ import { CtaButton, TextLink } from "@/components/Button";
 import { ArrowUpRight, featureIcon, LeafIcon, QuoteMark } from "@/components/Icons";
 import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
 import { PageIntro } from "@/components/PageIntro";
+import { PageMeta } from "@/components/PageMeta";
 import { SmartImage } from "@/components/SmartImage";
 import { features } from "@/data/content";
 
@@ -26,6 +27,12 @@ const timeline = [
 export default function AboutPage() {
   return (
     <>
+      <PageMeta
+        title="About Verdant — Rooted in Nature, Designed for Living"
+        description="Learn Verdant's story, botanical philosophy, and approach to selecting resilient houseplants for everyday interiors."
+        path="/about"
+        image="/images/about-nursery.webp"
+      />
       <PageIntro
         eyebrow="Our story"
         index="01"

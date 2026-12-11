@@ -12,12 +12,13 @@ const variants = {
     arrow: "bg-forest text-cream group-hover:bg-forest/90",
   },
   outline: {
-    shell: "bg-transparent text-forest border-forest/20 hover:border-forest hover:bg-forest hover:text-cream",
+    shell:
+      "bg-white/12 text-forest border-forest/20 backdrop-blur-md hover:border-forest hover:bg-forest hover:text-cream",
     arrow: "bg-forest/8 text-forest group-hover:bg-sage group-hover:text-forest",
   },
   "outline-light": {
     shell:
-      "bg-transparent text-cream border-cream/25 hover:border-cream hover:bg-cream hover:text-forest",
+      "bg-white/10 text-cream border-cream/25 backdrop-blur-md hover:border-cream hover:bg-cream hover:text-forest",
     arrow: "bg-cream/10 text-cream group-hover:bg-forest group-hover:text-cream",
   },
 };
@@ -52,7 +53,7 @@ export function CtaButton({
   );
 
   const classes = cn(
-    "group inline-flex items-center justify-between gap-5 rounded-full border py-1.5 pl-4 pr-1.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:py-2 sm:pl-5",
+    "glass-button group inline-flex items-center justify-between gap-5 rounded-full border py-1.5 pl-4 pr-1.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:py-2 sm:pl-5",
     styles.shell,
     disabled && "pointer-events-none opacity-55",
     className

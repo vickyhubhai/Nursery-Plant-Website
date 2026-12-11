@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight, LeafIcon } from "@/components/Icons";
 import { MaskedLines, Reveal } from "@/components/Motion";
+import { PageMeta } from "@/components/PageMeta";
 import { SmartImage } from "@/components/SmartImage";
 import {
   adminLogin,
@@ -81,9 +82,11 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <section
+    <>
+      <PageMeta title="Admin Login — Verdant Studio" path="/admin/login" noIndex />
+      <section
       aria-labelledby="admin-login-heading"
-      className="relative min-h-[90svh] overflow-hidden bg-ivory pb-20 pt-[108px] sm:pt-[128px]"
+      className="glass-subtle-bg relative min-h-[90svh] overflow-hidden pb-20 pt-[108px] sm:pt-[128px]"
     >
       <div
         aria-hidden="true"
@@ -103,7 +106,7 @@ export default function AdminLoginPage() {
           </ol>
         </nav>
 
-        <div className="grid overflow-hidden rounded-sm border border-forest/12 bg-cream shadow-[0_32px_90px_-55px_rgba(36,35,33,0.75)] lg:grid-cols-12">
+        <div className="glass-panel--light grid overflow-hidden shadow-[0_32px_90px_-55px_rgba(36,35,33,0.75)] lg:grid-cols-12">
           {/* Editorial visual side */}
           <div className="relative flex flex-col justify-between bg-forest p-7 text-cream sm:p-10 lg:col-span-5">
             <div className="relative z-10">
@@ -264,5 +267,6 @@ export default function AdminLoginPage() {
         </div>
       </div>
     </section>
+    </>
   );
 }

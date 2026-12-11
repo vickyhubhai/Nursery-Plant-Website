@@ -5,22 +5,8 @@ import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { LoadingScreen } from "./components/LoadingScreen";
 import { PageTransition } from "./components/PageTransition";
-import { plants } from "./data/content";
+import { SiteSettingsProvider } from "./context/SiteSettingsContext";
 import { AppRoutes } from "./routes/AppRoutes";
-
-const titles = {
-  "/": "Verdant — Luxury Botanical Atelier | Nature, Reimagined for Modern Living",
-  "/about": "Our Story — Verdant Luxury Botanical Atelier",
-  "/products": "The Plant Collection — Verdant Luxury Botanical Atelier",
-  "/services": "Services — Verdant Luxury Botanical Atelier",
-  "/why-choose-us": "Why Verdant — Luxury Botanical Atelier",
-  "/gallery": "The Gallery — Verdant Luxury Botanical Atelier",
-  "/faqs": "Frequently Asked Questions — Verdant Luxury Botanical Atelier",
-  "/contact": "Contact the Studio — Verdant Luxury Botanical Atelier",
-  "/db": "Database & File Storage — Verdant Luxury Botanical Atelier",
-  "/admin/login": "Admin Login — Verdant Luxury Botanical Atelier",
-  "/admin": "Studio Dashboard — Verdant Luxury Botanical Atelier",
-};
 
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();
@@ -29,16 +15,11 @@ function ScrollProgress() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed inset-x-0 top-0 z-[55] h-[2px] origin-left bg-botanical/70"
+      className="fixed inset-x-0 top-0 z-[55] h-[2px] origin-left bg-botanical/80"
     />
   );
 }
 
-/**
- * Scroll and document-title management for client-side navigation.
- * A full reload is never needed; the browser's own scroll restoration
- * is disabled so a new page always begins at the top.
- */
 function RouteManager() {
   const { pathname, hash } = useLocation();
 
@@ -59,18 +40,6 @@ function RouteManager() {
     window.scrollTo(0, 0);
   }, [pathname, hash]);
 
-  useEffect(() => {
-    let title = titles[pathname];
-    if (!title && pathname.startsWith("/products/")) {
-      const slug = pathname.replace("/products/", "");
-      const plant = plants.find((item) => item.slug === slug);
-      title = plant
-        ? `${plant.name} — Verdant Luxury Botanical Atelier`
-        : "Plant not found — Verdant Luxury Botanical Atelier";
-    }
-    document.title = title ?? "Verdant — Luxury Botanical Atelier";
-  }, [pathname]);
-
   return null;
 }
 
@@ -78,13 +47,30 @@ export default function App() {
   const reduce = useReducedMotion();
   const [loading, setLoading] = useState(false);
   const location = useLocation();
+  const isDedicatedAdmin = location.pathname === "/admin";
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!prefersReduced) setLoading(true);
-  }, []);
+    const isAdminOrDb = location.pathname.startsWith("/admin") || location.pathname === "/db";
+    let alreadyShown = false;
+    try {
+      alreadyShown = window.sessionStorage.getItem("verdant_intro_shown") === "1";
+    } catch {
+      alreadyShown = false;
+    }
+    if (!prefersReduced && !isAdminOrDb && !alreadyShown) {
+      setLoading(true);
+    }
+  }, []); // Run once on initial app mount only
 
-  const finishLoading = useCallback(() => setLoading(false), []);
+  const finishLoading = useCallback(() => {
+    try {
+      window.sessionStorage.setItem("verdant_intro_shown", "1");
+    } catch {
+      // Ignore storage errors
+    }
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -96,32 +82,34 @@ export default function App() {
   }, [loading]);
 
   return (
-    <div className="relative min-h-screen bg-ivory">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-forest focus:px-5 focus:py-3 focus:text-[11px] focus:font-semibold focus:uppercase focus:tracking-[0.16em] focus:text-cream"
-      >
-        Skip to content
-      </a>
+    <SiteSettingsProvider>
+      <div className="relative min-h-screen bg-ivory">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-forest focus:px-5 focus:py-3 focus:text-[11px] focus:font-semibold focus:uppercase focus:tracking-[0.16em] focus:text-cream"
+        >
+          Skip to content
+        </a>
 
-      <AnimatePresence>{loading && <LoadingScreen onComplete={finishLoading} />}</AnimatePresence>
+        <AnimatePresence>{loading && <LoadingScreen onComplete={finishLoading} />}</AnimatePresence>
 
-      <div className="grain" aria-hidden="true" />
-      <ScrollProgress />
-      <RouteManager />
-      <Header />
+        <div className="grain" aria-hidden="true" />
+        {!isDedicatedAdmin && <ScrollProgress />}
+        <RouteManager />
+        {!isDedicatedAdmin && <Header />}
 
-      <main id="main">
-        <AnimatePresence mode="wait" initial={false}>
-          <PageTransition key={location.pathname}>
-            <AppRoutes />
-          </PageTransition>
-        </AnimatePresence>
-      </main>
+        <main id="main">
+          <AnimatePresence mode="wait" initial={false}>
+            <PageTransition key={location.pathname}>
+              <AppRoutes />
+            </PageTransition>
+          </AnimatePresence>
+        </main>
 
-      <Footer />
+        {!isDedicatedAdmin && <Footer />}
 
-      {reduce && <span className="sr-only">Reduced motion is enabled across this site.</span>}
-    </div>
+        {reduce && <span className="sr-only">Reduced motion is enabled across this site.</span>}
+      </div>
+    </SiteSettingsProvider>
   );
 }

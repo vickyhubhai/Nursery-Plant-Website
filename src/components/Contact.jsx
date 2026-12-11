@@ -1,16 +1,15 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useSiteSettings } from "@/context/SiteSettingsContext";
 import { ApiError, fetchProductBySlug, submitContactInquiry } from "@/services/api";
 import { cn } from "@/utils/cn";
 import { CtaButton, TextLink } from "./Button";
-import { ArrowUpRight, CheckIcon, InstagramIcon, LeafIcon, MailIcon, PinterestIcon } from "./Icons";
+import { ArrowUpRight, CheckIcon, InstagramIcon, LeafIcon, MailIcon, PhoneIcon, PinterestIcon } from "./Icons";
 import { MaskedLines, Reveal, botanicalEase } from "./Motion";
 import { SmartImage } from "./SmartImage";
 
-const STUDIO_EMAIL = "thegreatlordvicky185@gmail.com";
-
-const initialValues = { name: "", email: "", subject: "", message: "" };
+const initialValues = { name: "", email: "", phone: "", subject: "", message: "" };
 
 function validateField(field, value) {
   const trimmed = value.trim();
@@ -21,6 +20,9 @@ function validateField(field, value) {
   if (field === "email") {
     if (!trimmed) return "Please add an email address.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) return "Please enter a valid email address.";
+  }
+  if (field === "phone" && trimmed) {
+    if (!/^[+\d\s().-]{7,30}$/.test(trimmed)) return "Please enter a valid phone number, or leave it blank.";
   }
   if (field === "subject") {
     if (!trimmed) return "Please add a short subject.";
@@ -33,6 +35,9 @@ function validateField(field, value) {
 }
 
 export function Contact() {
+  const { settings } = useSiteSettings();
+  const STUDIO_EMAIL = settings.contact_email || "thegreatlordvicky185@gmail.com";
+  const STUDIO_PHONE = settings.contact_phone || "";
   const [searchParams] = useSearchParams();
   const plantSlug = searchParams.get("plant");
   const [plant, setPlant] = useState(null);
@@ -121,6 +126,7 @@ export function Contact() {
     const payload = {
       name: values.name.trim(),
       email: values.email.trim(),
+      phone: values.phone.trim(),
       subject: values.subject.trim(),
       message: values.message.trim(),
       plantSlug: plant?.slug || plantSlug || null,
@@ -248,8 +254,8 @@ export function Contact() {
                 <span className="eyebrow block text-[8px] text-forest/40">Elsewhere</span>
                 <div className="mt-2 flex items-center gap-2.5">
                   {[
-                    { label: "Instagram", Icon: InstagramIcon, href: "https://www.instagram.com/itsvicky.root" },
-                    { label: "Pinterest", Icon: PinterestIcon, href: "https://www.pinterest.com/" },
+                    { label: "Instagram", Icon: InstagramIcon, href: settings.instagram_url || "https://www.instagram.com/itsvicky.root" },
+                    { label: "Pinterest", Icon: PinterestIcon, href: settings.pinterest_url || "https://www.pinterest.com/" },
                   ].map(({ label, Icon, href }) => (
                     <a
                       key={label}
@@ -262,6 +268,16 @@ export function Contact() {
                       <Icon className="h-4 w-4" />
                     </a>
                   ))}
+                  {STUDIO_PHONE && (
+                    <a
+                      href={`tel:${STUDIO_PHONE}`}
+                      aria-label={`Call ${STUDIO_PHONE}`}
+                      className="inline-flex h-9 items-center gap-2 rounded-full border border-forest/18 px-3 text-[10px] font-medium text-forest/70 transition-colors hover:border-botanical hover:text-botanical"
+                    >
+                      <PhoneIcon className="h-3.5 w-3.5" />
+                      {STUDIO_PHONE}
+                    </a>
+                  )}
                 </div>
               </div>
               <TextLink to="/faqs" className="hidden sm:inline-flex">
@@ -285,7 +301,7 @@ export function Contact() {
         </div>
 
         <div className="lg:col-span-7">
-          <Reveal delay={0.1} className="relative border border-forest/12 bg-ivory p-5 shadow-[0_30px_80px_-60px_rgba(36,35,33,0.75)] sm:p-8">
+          <Reveal delay={0.1} className="glass-surface relative rounded-sm p-5 sm:p-8">
             <div className="flex items-start justify-between gap-5 border-b border-forest/12 pb-4">
               <div>
                 <span className="eyebrow text-[8px] text-botanical/65">The studio form</span>
@@ -368,34 +384,66 @@ export function Contact() {
                 ))}
               </div>
 
-              <div>
-                <label
-                  htmlFor="contact-subject"
-                  className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.16em] text-forest/50"
-                >
-                  Subject <span className="text-botanical">*</span>
-                </label>
-                <input
-                  id="contact-subject"
-                  name="subject"
-                  type="text"
-                  value={values.subject}
-                  onChange={(event) => update("subject", event.target.value)}
-                  onBlur={() => onBlur("subject")}
-                  placeholder="A plant, a space, an idea…"
-                  aria-required="true"
-                  aria-invalid={Boolean(errors.subject)}
-                  aria-describedby={errors.subject ? "error-subject" : undefined}
-                  className={cn(
-                    "h-11 w-full border-b bg-transparent text-[13px] text-forest outline-none transition-colors duration-300 placeholder:text-[11.5px] placeholder:text-forest/28 focus:border-botanical",
-                    errors.subject ? "border-earth" : "border-forest/20"
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="contact-phone"
+                    className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.16em] text-forest/50"
+                  >
+                    Phone <span className="text-forest/35">(optional)</span>
+                  </label>
+                  <input
+                    id="contact-phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    value={values.phone}
+                    onChange={(event) => update("phone", event.target.value)}
+                    onBlur={() => onBlur("phone")}
+                    placeholder="+91 98000 00000"
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? "error-phone" : undefined}
+                    className={cn(
+                      "h-11 w-full border-b bg-transparent text-[13px] text-forest outline-none transition-colors duration-300 placeholder:text-[11.5px] placeholder:text-forest/28 focus:border-botanical",
+                      errors.phone ? "border-earth" : "border-forest/20"
+                    )}
+                  />
+                  {errors.phone && (
+                    <p id="error-phone" className="mt-1 text-[10px] text-earth" role="alert">
+                      {errors.phone}
+                    </p>
                   )}
-                />
-                {errors.subject && (
-                  <p id="error-subject" className="mt-1 text-[10px] text-earth" role="alert">
-                    {errors.subject}
-                  </p>
-                )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-subject"
+                    className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.16em] text-forest/50"
+                  >
+                    Subject <span className="text-botanical">*</span>
+                  </label>
+                  <input
+                    id="contact-subject"
+                    name="subject"
+                    type="text"
+                    value={values.subject}
+                    onChange={(event) => update("subject", event.target.value)}
+                    onBlur={() => onBlur("subject")}
+                    placeholder="A plant, a space, an idea…"
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.subject)}
+                    aria-describedby={errors.subject ? "error-subject" : undefined}
+                    className={cn(
+                      "h-11 w-full border-b bg-transparent text-[13px] text-forest outline-none transition-colors duration-300 placeholder:text-[11.5px] placeholder:text-forest/28 focus:border-botanical",
+                      errors.subject ? "border-earth" : "border-forest/20"
+                    )}
+                  />
+                  {errors.subject && (
+                    <p id="error-subject" className="mt-1 text-[10px] text-earth" role="alert">
+                      {errors.subject}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div>

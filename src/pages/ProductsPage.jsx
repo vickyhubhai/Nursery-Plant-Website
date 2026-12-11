@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CtaButton, TextLink } from "@/components/Button";
 import { CloseIcon, DropIcon, LeafIcon, SunIcon } from "@/components/Icons";
 import { PageIntro } from "@/components/PageIntro";
+import { PageMeta } from "@/components/PageMeta";
 import { PlantCard } from "@/components/PlantCard";
 import { Reveal, SectionTag } from "@/components/Motion";
 import { plantCategories as defaultCategories } from "@/data/content";
@@ -75,6 +76,11 @@ export default function ProductsPage() {
 
   return (
     <>
+      <PageMeta
+        title="Plant Catalog — Verdant Botanical Atelier"
+        description="Explore Verdant's informational plant catalog with light, watering, and care profiles for indoor tropicals, foliage, flowering plants, and succulents."
+        path="/products"
+      />
       <PageIntro
         eyebrow="The collection"
         index="02"
@@ -106,7 +112,7 @@ export default function ProductsPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search by name, care need or character…"
-                  className="h-11 w-full border-b border-forest/20 bg-transparent pr-9 text-[12.5px] text-forest outline-none transition-colors placeholder:text-[11px] placeholder:text-forest/30 focus:border-botanical"
+                  className="glass-field h-11 w-full border-b border-forest/20 bg-transparent pr-9 text-[12.5px] text-forest outline-none transition-colors placeholder:text-[11px] placeholder:text-forest/30 focus:border-botanical"
                 />
                 {query ? (
                   <button
@@ -131,7 +137,7 @@ export default function ProductsPage() {
                     id="plant-sort"
                     value={sort}
                     onChange={(event) => setSort(event.target.value)}
-                    className="h-9 border-b border-forest/20 bg-transparent pr-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-forest/65 outline-none transition-colors focus:border-botanical"
+                    className="glass-field h-9 border-b border-forest/20 bg-transparent px-3 pr-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-forest/65 outline-none transition-colors focus:border-botanical"
                   >
                     {sortOptions.map((option) => (
                       <option key={option.id} value={option.id}>
@@ -158,7 +164,7 @@ export default function ProductsPage() {
                     onClick={() => setCategory(item.id)}
                     aria-pressed={active}
                     className={cn(
-                      "shrink-0 rounded-full border px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.12em] transition-all duration-400",
+                      "glass-chip shrink-0 rounded-full border px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.12em] transition-all duration-400",
                       active
                         ? "border-forest bg-forest text-cream"
                         : "border-forest/15 text-forest/55 hover:border-forest/40 hover:text-forest"

@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { CtaButton, TextLink } from "@/components/Button";
 import { CheckIcon, LeafIcon } from "@/components/Icons";
 import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
+import { JsonLd } from "@/components/JsonLd";
 import { PageIntro } from "@/components/PageIntro";
+import { PageMeta } from "@/components/PageMeta";
 import { SmartImage } from "@/components/SmartImage";
 import { fetchServices } from "@/services/api";
 import { cn } from "@/utils/cn";
@@ -55,6 +57,21 @@ export default function ServicesPage() {
 
   return (
     <>
+      <PageMeta
+        title="Botanical Services — Verdant Botanical Atelier"
+        description="Explore indoor plant consultation, plant care guidance, home & office greenery, plant styling, and gardening support from Verdant."
+        path="/services"
+        image="/images/gallery-greenhouse.webp"
+      />
+      <JsonLd
+        id="services-schema"
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Service",
+          serviceType: "Botanical Consultation & Plant Care Guidance",
+          provider: { "@type": "Organization", name: "Verdant" },
+        }}
+      />
       <PageIntro
         eyebrow="Our services"
         index="03"

@@ -1,15 +1,25 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
+import { useSiteSettings } from "@/context/SiteSettingsContext";
 import { CtaButton, TextLink } from "./Button";
 import { LeafIcon } from "./Icons";
 import { Reveal } from "./Motion";
 import { SmartImage } from "./SmartImage";
 
+/**
+ * Module Owner: Vicky
+ * Full-width parallax CTA banner.
+ */
 export function CtaBanner() {
   const ref = useRef(null);
   const reduce = useReducedMotion();
+  const { settings } = useSiteSettings();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  const ctaHeadline = settings.cta_headline || "Let Nature Become Part of Your Story.";
+  const ctaSubtext =
+    settings.cta_subtext ||
+    "Explore our botanical collections and discover the beauty of bringing plants into your spaces.";
 
   return (
     <section ref={ref} aria-labelledby="cta-heading" className="relative bg-cream">
@@ -39,7 +49,7 @@ export function CtaBanner() {
         <div className="container-edge relative py-20 sm:py-24 lg:py-32">
           <div className="absolute inset-x-[var(--edge)] inset-y-6 hidden border border-cream/14 lg:block" aria-hidden="true" />
 
-          <div className="relative mx-auto flex max-w-3xl flex-col items-center px-1 text-center lg:px-8">
+          <div className="glass-panel relative mx-auto flex max-w-3xl flex-col items-center px-5 py-10 text-center sm:px-10 sm:py-12 lg:px-12">
             <Reveal y={14} className="flex items-center gap-3">
               <span className="h-px w-8 bg-sage/60" aria-hidden="true" />
               <span className="eyebrow text-cream/60">An invitation</span>
@@ -52,24 +62,21 @@ export function CtaBanner() {
               </span>
               <h2
                 id="cta-heading"
-                className="serif-display text-[clamp(2.7rem,6vw,5.6rem)] leading-[0.94] text-cream"
+                className="serif-display max-w-[14ch] text-[clamp(2.7rem,6vw,5.4rem)] leading-[0.94] text-cream"
               >
-                Make room
-                <br />
-                for something <span className="italic-accent text-sage">natural.</span>
+                {ctaHeadline}
               </h2>
             </Reveal>
 
-            <Reveal delay={0.2} className="mt-5 max-w-[380px]">
-              <p className="text-[13.5px] leading-relaxed text-cream/70">
-                Discover beautiful plants, chosen with care and placed with intention — a quieter,
-                greener way to live well.
+            <Reveal delay={0.2} className="mt-5 max-w-[400px]">
+              <p className="text-[13.5px] leading-relaxed text-cream/75">
+                {ctaSubtext}
               </p>
             </Reveal>
 
             <Reveal delay={0.28} className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
               <CtaButton to="/contact" variant="cream">
-                Get in touch
+                Get In Touch
               </CtaButton>
               <TextLink to="/products" light>
                 Explore the collection

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { LeafMark } from "./Brand";
 
 const BotanicalSculpture = lazy(() => import("./BotanicalSculpture"));
@@ -15,10 +15,27 @@ function hasWebGL() {
   }
 }
 
+class WebGLErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
+
 /**
- * The live 3D study is a progressive enhancement. A designed botanical
- * illustration stays in place for touch devices, reduced-motion users,
- * or machines without WebGL.
+ * Progressive WebGL 3D study with automatic static botanical fallback
+ * for mobile/touch viewports, reduced-motion preferences, or WebGL errors.
  */
 export function BotanicalOrb() {
   const [enabled, setEnabled] = useState(false);
@@ -52,30 +69,38 @@ export function BotanicalOrb() {
     return () => observer.disconnect();
   }, []);
 
+  const fallbackMark = (
+    <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+      <LeafMark className="leaf-sway h-[52%] w-[52%] text-botanical/45" />
+    </div>
+  );
+
   return (
     <div
       ref={containerRef}
       className="relative h-full w-full overflow-hidden rounded-full"
       role="img"
-      aria-label="An interactive three-dimensional botanical sculpture of layered leaves and a fine brass orbit"
+      aria-label="An interactive three-dimensional botanical sculpture of layered leaves and a fine gold orbit"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_30%_20%,#faf8f3_0%,#f0e8db_55%,#e3d9ca_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_30%_20%,#faf8f2_0%,#ebe4d5_55%,#dde5d5_100%)]" />
 
       <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
         <span className="absolute h-[76%] w-[76%] rounded-full border border-forest/10" />
         <span className="absolute h-[56%] w-[56%] rounded-full border border-forest/[0.07]" />
-        {!enabled && <LeafMark className="leaf-sway h-[52%] w-[52%] text-botanical/35" />}
+        {!enabled && <LeafMark className="leaf-sway h-[52%] w-[52%] text-botanical/40" />}
       </div>
 
       {enabled && inView && (
         <div className="absolute inset-0 cursor-grab active:cursor-grabbing">
-          <Suspense fallback={null}>
-            <BotanicalSculpture />
-          </Suspense>
+          <WebGLErrorBoundary fallback={fallbackMark}>
+            <Suspense fallback={fallbackMark}>
+              <BotanicalSculpture />
+            </Suspense>
+          </WebGLErrorBoundary>
         </div>
       )}
 
-      <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[7.5px] font-semibold uppercase tracking-[0.2em] text-forest/45">
+      <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[7.5px] font-semibold uppercase tracking-[0.2em] text-forest/50">
         {enabled ? "Move to explore · 3D" : "Living form · study"}
       </span>
     </div>

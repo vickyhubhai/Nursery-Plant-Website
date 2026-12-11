@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CtaButton, TextLink } from "@/components/Button";
 import { ArrowLeft, ArrowUpRight, DropIcon, HomeIcon, LeafIcon, SunIcon } from "@/components/Icons";
+import { JsonLd } from "@/components/JsonLd";
 import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
+import { PageMeta } from "@/components/PageMeta";
 import { PlantCard } from "@/components/PlantCard";
 import { SmartImage } from "@/components/SmartImage";
 import { fetchProductBySlug, fetchProducts } from "@/services/api";
@@ -149,6 +151,24 @@ export default function ProductDetailsPage() {
 
   return (
     <>
+      <PageMeta
+        title={plant.metaTitle || `${plant.name} — Verdant Botanical Atelier`}
+        description={plant.metaDescription || plant.blurb}
+        path={`/products/${plant.slug}`}
+        image={plant.image}
+      />
+      <JsonLd
+        id={`plant-${plant.slug}`}
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://nursery-plant.netlify.app/" },
+            { "@type": "ListItem", position: 2, name: "Plants", item: "https://nursery-plant.netlify.app/products" },
+            { "@type": "ListItem", position: 3, name: plant.name, item: `https://nursery-plant.netlify.app/products/${plant.slug}` },
+          ],
+        }}
+      />
       <section aria-labelledby="plant-detail-heading" className="relative overflow-hidden bg-ivory pb-16 pt-[104px] sm:pt-[120px] lg:pb-20 lg:pt-[132px]">
         <div
           aria-hidden="true"

@@ -5,10 +5,12 @@ import { CtaButton, TextLink } from "@/components/Button";
 import { CheckIcon, CloseIcon, LeafIcon } from "@/components/Icons";
 import { botanicalEase, Reveal, SectionTag } from "@/components/Motion";
 import { PageIntro } from "@/components/PageIntro";
+import { PageMeta } from "@/components/PageMeta";
 import {
   createDbRow,
   deleteDbRow,
   fetchDbStorage,
+  getStoredAdminToken,
   updateDbRow,
 } from "@/services/api";
 import { cn } from "@/utils/cn";
@@ -128,6 +130,14 @@ export default function DbStatusPage() {
   const [sort, setSort] = useState("size-desc");
 
   const isLocked = !unlockedPassword;
+
+  // Auto-unlock /db when already signed in as Studio Admin via /admin/login
+  useEffect(() => {
+    const adminToken = getStoredAdminToken();
+    if (adminToken && !unlockedPassword && !data) {
+      loadStorage("__admin_token__", { isInitialUnlock: true });
+    }
+  }, []);
 
   useEffect(() => {
     if (!isLocked) return;
@@ -406,6 +416,7 @@ export default function DbStatusPage() {
 
   return (
     <>
+      <PageMeta title="Database Monitoring — Verdant Studio" path="/db" noIndex />
       {/* Password unlock modal */}
       <AnimatePresence>
         {isLocked && (
@@ -424,7 +435,7 @@ export default function DbStatusPage() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduce ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.35, ease: botanicalEase }}
-              className="w-full max-w-md border border-forest/15 bg-ivory p-6 shadow-[0_32px_90px_-30px_rgba(20,19,18,0.85)] sm:p-8"
+              className="glass-surface w-full max-w-md p-6 sm:p-8"
             >
               <div className="flex items-start justify-between gap-4 border-b border-forest/12 pb-4">
                 <div>
@@ -521,7 +532,7 @@ export default function DbStatusPage() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduce ? undefined : { opacity: 0, y: 10 }}
               transition={{ duration: 0.25, ease: botanicalEase }}
-              className="flex max-h-[88vh] w-full max-w-2xl flex-col border border-forest/15 bg-ivory shadow-[0_32px_90px_-30px_rgba(20,19,18,0.85)]"
+              className="glass-surface flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden"
             >
               <div className="flex items-center justify-between gap-4 border-b border-forest/12 px-6 py-4">
                 <div>
@@ -691,7 +702,7 @@ export default function DbStatusPage() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduce ? undefined : { opacity: 0, y: 8 }}
               transition={{ duration: 0.25, ease: botanicalEase }}
-              className="w-full max-w-md border border-forest/15 bg-ivory p-6 shadow-[0_32px_90px_-30px_rgba(20,19,18,0.85)]"
+              className="glass-surface w-full max-w-md p-6"
             >
               <span className="eyebrow text-[8px] text-earth">Confirm Deletion</span>
               <h3 id="db-delete-title" className="mt-1.5 font-serif text-2xl text-forest">
@@ -849,7 +860,7 @@ export default function DbStatusPage() {
                   </p>
                   <p className="mt-1.5 text-[11px] text-forest/55">
                     {database?.connected
-                      ? `${database.name} · ${database.totalBytes.toLocaleString()} bytes`
+                      ? `${database.name} · ${database.activeConnections ?? 1} active conn.`
                       : "PostgreSQL connection unavailable"}
                   </p>
                 </div>
@@ -994,13 +1005,19 @@ export default function DbStatusPage() {
                           Showing {filteredTableRows.length} of {selectedTableData.totalRows} rows in{" "}
                           <strong className="font-semibold text-forest">{selectedTableData.name}</strong>
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => openCreateModal(selectedTableData)}
-                          className="rounded-full bg-forest px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-cream transition-colors hover:bg-botanical"
-                        >
-                          + Add row
-                        </button>
+                        {selectedTableData.readOnly ? (
+                          <span className="rounded-full border border-forest/20 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-forest/55">
+                            Protected Audit / Auth Table (Read-Only)
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openCreateModal(selectedTableData)}
+                            className="rounded-full bg-forest px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-cream transition-colors hover:bg-botanical"
+                          >
+                            + Add row
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1083,30 +1100,36 @@ export default function DbStatusPage() {
                               {filteredTableRows.map((row, rowIdx) => (
                                 <tr key={row[selectedTableData.primaryKey || "id"] ?? rowIdx} className="align-top transition-colors hover:bg-ivory/60">
                                   <td className="whitespace-nowrap px-3.5 py-2.5">
-                                    <div className="flex items-center gap-1.5">
-                                      <button
-                                        type="button"
-                                        onClick={() => openEditModal(selectedTableData, row)}
-                                        className="rounded-full border border-forest/20 px-2.5 py-1 text-[8.5px] font-semibold uppercase tracking-[0.1em] text-forest transition-colors hover:border-forest hover:bg-forest hover:text-cream"
-                                      >
-                                        Edit
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => openCreateModal(selectedTableData, row)}
-                                        title="Duplicate row into Add form"
-                                        className="rounded-full border border-botanical/30 px-2.5 py-1 text-[8.5px] font-semibold uppercase tracking-[0.1em] text-botanical transition-colors hover:bg-botanical hover:text-cream"
-                                      >
-                                        Copy
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => openDeleteModal(selectedTableData, row)}
-                                        className="rounded-full border border-earth/30 px-2.5 py-1 text-[8.5px] font-semibold uppercase tracking-[0.1em] text-earth transition-colors hover:bg-earth hover:text-cream"
-                                      >
-                                        Delete
-                                      </button>
-                                    </div>
+                                    {selectedTableData.readOnly ? (
+                                      <span className="text-[9px] uppercase tracking-[0.1em] text-forest/40">
+                                        Read-only
+                                      </span>
+                                    ) : (
+                                      <div className="flex items-center gap-1.5">
+                                        <button
+                                          type="button"
+                                          onClick={() => openEditModal(selectedTableData, row)}
+                                          className="rounded-full border border-forest/20 px-2.5 py-1 text-[8.5px] font-semibold uppercase tracking-[0.1em] text-forest transition-colors hover:border-forest hover:bg-forest hover:text-cream"
+                                        >
+                                          Edit
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => openCreateModal(selectedTableData, row)}
+                                          title="Duplicate row into Add form"
+                                          className="rounded-full border border-botanical/30 px-2.5 py-1 text-[8.5px] font-semibold uppercase tracking-[0.1em] text-botanical transition-colors hover:bg-botanical hover:text-cream"
+                                        >
+                                          Copy
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => openDeleteModal(selectedTableData, row)}
+                                          className="rounded-full border border-earth/30 px-2.5 py-1 text-[8.5px] font-semibold uppercase tracking-[0.1em] text-earth transition-colors hover:bg-earth hover:text-cream"
+                                        >
+                                          Delete
+                                        </button>
+                                      </div>
+                                    )}
                                   </td>
                                   {selectedTableData.columns.map((col) => {
                                     const formatted = formatCell(row[col]);
@@ -1132,6 +1155,57 @@ export default function DbStatusPage() {
                       </div>
                     </>
                   )}
+                </Reveal>
+              )}
+
+              {/* Schema Relationships & Recent Activity */}
+              {(database?.relationships?.length > 0 || database?.recentLogs?.length > 0) && (
+                <Reveal className="mt-14">
+                  <div className="row g-4">
+                    <div className="col-12 col-lg-5">
+                      <div className="border border-forest/12 bg-cream p-5">
+                        <SectionTag index="FK" className="mb-3">
+                          Foreign Key Relationships
+                        </SectionTag>
+                        {database?.relationships?.length ? (
+                          <ul className="space-y-2 text-[12px] text-forest/75">
+                            {database.relationships.map((fk, idx) => (
+                              <li key={idx} className="border-b border-forest/10 pb-2">
+                                <strong>{fk.sourceTable}.{fk.sourceColumn}</strong> →{" "}
+                                <strong>{fk.targetTable}.{fk.targetColumn}</strong>{" "}
+                                <span className="text-[10px] uppercase text-botanical">({fk.deleteRule})</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-[12px] text-forest/55">No foreign key constraints recorded.</p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="col-12 col-lg-7">
+                      <div className="border border-forest/12 bg-cream p-5">
+                        <SectionTag index="LOG" className="mb-3">
+                          Recent Administrative &amp; DB Activity
+                        </SectionTag>
+                        {database?.recentLogs?.length ? (
+                          <ul className="space-y-2 text-[11.5px] text-forest/75">
+                            {database.recentLogs.slice(0, 8).map((log) => (
+                              <li key={log.id} className="flex items-center justify-between gap-3 border-b border-forest/10 pb-2">
+                                <span>
+                                  <strong className="text-botanical">{log.action}</strong> — {log.details || log.entity_type}
+                                </span>
+                                <span className="shrink-0 text-[10px] text-forest/45">
+                                  {log.created_at ? new Date(log.created_at).toLocaleString() : ""}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-[12px] text-forest/55">No recent activity logged.</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </Reveal>
               )}
 

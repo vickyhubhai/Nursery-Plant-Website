@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Internal administration and the database monitoring interface are never public.
+Disallow: /admin
+Disallow: /admin/
+Disallow: /db
+
+Sitemap: https://nursery-plant.netlify.app/sitemap.xml

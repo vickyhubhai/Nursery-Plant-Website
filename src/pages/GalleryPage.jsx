@@ -3,6 +3,7 @@ import { CtaButton, TextLink } from "@/components/Button";
 import { GalleryGrid } from "@/components/Gallery";
 import { LeafIcon } from "@/components/Icons";
 import { PageIntro } from "@/components/PageIntro";
+import { PageMeta } from "@/components/PageMeta";
 import { Reveal, SectionTag } from "@/components/Motion";
 import { galleryCategories as defaultCategories } from "@/data/content";
 import { fetchGallery } from "@/services/api";
@@ -43,6 +44,12 @@ export default function GalleryPage() {
 
   return (
     <>
+      <PageMeta
+        title="Botanical Gallery — Verdant Botanical Atelier"
+        description="Explore genuine botanical photography of glasshouses, living interiors, leaves, and nursery tending."
+        path="/gallery"
+        image="/images/cta-canopy.webp"
+      />
       <PageIntro
         eyebrow="The gallery"
         index="05"

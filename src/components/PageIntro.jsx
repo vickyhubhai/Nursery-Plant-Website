@@ -32,7 +32,7 @@ export function PageIntro({
       ref={ref}
       className={cn(
         "relative overflow-hidden pt-[104px] sm:pt-[120px] lg:pt-[138px]",
-        dark ? "bg-forest text-cream" : "bg-ivory text-forest"
+        dark ? "bg-forest text-cream" : "glass-subtle-bg text-forest"
       )}
     >
       {dark && (

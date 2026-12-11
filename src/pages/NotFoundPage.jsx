@@ -4,6 +4,7 @@ import { CtaButton, TextLink } from "@/components/Button";
 import { LeafMark } from "@/components/Brand";
 import { LeafIcon } from "@/components/Icons";
 import { botanicalEase } from "@/components/Motion";
+import { PageMeta } from "@/components/PageMeta";
 
 const routes = [
   { label: "The collection", to: "/products" },
@@ -16,7 +17,9 @@ export default function NotFoundPage() {
   const reduce = useReducedMotion();
 
   return (
-    <section className="relative flex min-h-[92svh] items-center overflow-hidden bg-forest pb-16 pt-[120px] text-cream">
+    <>
+      <PageMeta title="Page Not Found — Verdant Botanical Atelier" path="/404" noIndex />
+      <section className="relative flex min-h-[92svh] items-center overflow-hidden bg-forest pb-16 pt-[120px] text-cream">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-70"
@@ -88,5 +91,6 @@ export default function NotFoundPage() {
         </div>
       </div>
     </section>
+    </>
   );
 }

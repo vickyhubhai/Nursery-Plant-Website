@@ -7,13 +7,44 @@
       name="description"
       content="Verdant is a luxury botanical lifestyle atelier — cinematic greenery, considered interiors and honest plant care in warm ivory and champagne."
     />
-    <meta name="theme-color" content="#242321" />
-    <link rel="canonical" href="https://verdant-botanical.example/" />
+    <meta name="theme-color" content="#102A22" />
+    <link rel="canonical" href="https://nursery-plant.netlify.app/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Verdant" />
+    <meta property="og:url" content="https://nursery-plant.netlify.app/" />
     <meta property="og:title" content="Verdant — Luxury Botanical Atelier" />
     <meta property="og:description" content="A luxury botanical lifestyle atelier — cinematic greenery, considered interiors and honest plant care in warm ivory and champagne." />
-    <meta property="og:image" content="/images/hero-interior.webp" />
+    <meta property="og:image" content="https://nursery-plant.netlify.app/images/hero-interior.webp" />
+    <meta property="og:image:alt" content="A sunlit interior layered with large, healthy houseplants" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Verdant — Luxury Botanical Atelier" />
+    <meta name="twitter:description" content="A luxury botanical lifestyle atelier — cinematic greenery, considered interiors and honest plant care." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://nursery-plant.netlify.app/#organization",
+            "name": "Verdant",
+            "alternateName": "Verdant Botanical Atelier",
+            "url": "https://nursery-plant.netlify.app/",
+            "description": "A luxury botanical atelier curating considered houseplants, botanical styling and honest plant care guidance.",
+            "email": "thegreatlordvicky185@gmail.com",
+            "logo": "https://nursery-plant.netlify.app/images/hero-monstera.webp"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://nursery-plant.netlify.app/#website",
+            "url": "https://nursery-plant.netlify.app/",
+            "name": "Verdant — Luxury Botanical Atelier",
+            "description": "Considered plants, botanical styling and honest plant care from the Verdant studio.",
+            "publisher": { "@id": "https://nursery-plant.netlify.app/#organization" },
+            "inLanguage": "en"
+          }
+        ]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,11 +53,12 @@
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23242321'/%3E%3Cpath d='M32 48V29c0-7 5-12 14-13-1 9-5 14-14 15' fill='none' stroke='%23F5F1E8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M32 38c-6 0-11-4-12-11 7 1 11 4 12 11Z' fill='%23A8B89A'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23102A22'/%3E%3Cpath d='M32 48V29c0-7 5-12 14-13-1 9-5 14-14 15' fill='none' stroke='%23F5F1E8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M32 38c-6 0-11-4-12-11 7 1 11 4 12 11Z' fill='%23A8B89A'/%3E%3C/svg%3E"
     />
     <title>Verdant — Luxury Botanical Atelier | Nature, Reimagined for Modern Living</title>
   </head>
   <body>
     <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

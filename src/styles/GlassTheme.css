@@ -1,0 +1,563 @@
+/*
+  Verdant — Premium Frosted Glassmorphism Theme
+  ------------------------------------------------
+  Centralized design system imported after index.css in main.jsx.
+  Two glass families keep contrast honest on this site's two worlds:
+    - .glass-panel       dark frosted glass, white text (over photos / forest)
+    - .glass-panel--light frosted ivory glass, forest text (over ivory pages)
+  Existing utility classes (.glass-surface, .glass-dark) are redefined here
+  so every current glass usage upgrades without JSX churn.
+*/
+
+/* ---------- Design tokens (brief-specified) ---------- */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-hover: rgba(255, 255, 255, 0.16);
+  --glass-active: rgba(255, 255, 255, 0.20);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-blur: 24px;
+  --glass-radius: 24px;
+  --glass-text: #ffffff;
+  --glass-muted: rgba(255, 255, 255, 0.70);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+
+  /* Light frosted variant for the ivory botanical surfaces */
+  --glass-light-bg: rgba(250, 248, 243, 0.62);
+  --glass-light-hover: rgba(250, 248, 243, 0.78);
+  --glass-light-border: rgba(255, 255, 255, 0.65);
+  --glass-light-edge: rgba(16, 42, 34, 0.10);
+  --glass-light-text: #102a22;
+  --glass-light-muted: rgba(16, 42, 34, 0.62);
+  --glass-light-shadow: 0 8px 32px rgba(16, 42, 34, 0.14);
+
+  --glass-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass-dur: 280ms;
+}
+
+/* ---------- Core panels ---------- */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: var(--glass-text);
+  transition: background var(--glass-dur) var(--glass-ease),
+    border-color var(--glass-dur) var(--glass-ease),
+    box-shadow var(--glass-dur) var(--glass-ease),
+    transform var(--glass-dur) var(--glass-ease);
+}
+.glass-panel:hover {
+  background: var(--glass-hover);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.glass-panel--light {
+  background: var(--glass-light-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid var(--glass-light-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-light-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: var(--glass-light-text);
+}
+.glass-panel--light:hover {
+  background: var(--glass-light-hover);
+}
+
+/* Legacy classes already used across admin/public components — upgraded here */
+.glass-surface {
+  background: var(--glass-light-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid var(--glass-light-border);
+  outline: 1px solid var(--glass-light-edge);
+  outline-offset: -1px;
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-light-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: var(--glass-light-text);
+  transition: background var(--glass-dur) var(--glass-ease),
+    border-color var(--glass-dur) var(--glass-ease),
+    box-shadow var(--glass-dur) var(--glass-ease),
+    transform var(--glass-dur) var(--glass-ease);
+}
+.glass-surface:hover {
+  background: var(--glass-light-hover);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 44px rgba(16, 42, 34, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transform: translateY(-2px);
+}
+/* Forms and horizontally scrolling table wrappers should not lift on hover */
+form.glass-surface:hover,
+.glass-surface.overflow-x-auto:hover {
+  transform: none;
+}
+/* Circular glass badges keep their round shape */
+.glass-surface.rounded-full {
+  border-radius: 999px;
+}
+
+.glass-dark {
+  background: linear-gradient(160deg, rgba(16, 42, 34, 0.82), rgba(16, 42, 34, 0.66));
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--glass-text);
+  transition: background var(--glass-dur) var(--glass-ease),
+    box-shadow var(--glass-dur) var(--glass-ease), transform var(--glass-dur) var(--glass-ease);
+}
+.glass-dark:hover {
+  background: linear-gradient(160deg, rgba(16, 42, 34, 0.88), rgba(49, 92, 67, 0.72));
+  transform: translateY(-2px);
+}
+
+/* ---------- Ambient page backgrounds (so glass has something to refract) ---------- */
+body {
+  background:
+    radial-gradient(55% 40% at 85% 0%, rgba(185, 154, 101, 0.16), transparent 65%),
+    radial-gradient(50% 45% at 0% 8%, rgba(168, 184, 154, 0.35), transparent 70%),
+    linear-gradient(170deg, #f5f1e8 0%, #efe9db 55%, #e9e2d4 100%);
+  background-attachment: fixed;
+}
+
+.glass-app-bg {
+  background:
+    radial-gradient(55% 42% at 8% 0%, rgba(168, 184, 154, 0.55), transparent 62%),
+    radial-gradient(48% 40% at 96% 6%, rgba(185, 154, 101, 0.38), transparent 62%),
+    radial-gradient(70% 55% at 50% 112%, rgba(49, 92, 67, 0.30), transparent 65%),
+    linear-gradient(160deg, #f5f1e8, #e9e2d4 55%, #dde5d5);
+}
+
+.glass-subtle-bg {
+  background:
+    radial-gradient(50% 45% at 88% 0%, rgba(185, 154, 101, 0.20), transparent 62%),
+    radial-gradient(45% 50% at 2% 20%, rgba(168, 184, 154, 0.38), transparent 68%),
+    #f5f1e8;
+}
+
+/* ---------- Floating navbar ---------- */
+.glass-nav {
+  margin: 12px 14px 0;
+  border-radius: 24px;
+  border: 1px solid transparent;
+  transition: background var(--glass-dur) var(--glass-ease),
+    border-color var(--glass-dur) var(--glass-ease),
+    box-shadow var(--glass-dur) var(--glass-ease);
+}
+.glass-nav--visible {
+  background: rgba(250, 248, 243, 0.66);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 36px rgba(16, 42, 34, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Mobile navigation drawer (floating dark glass) ---------- */
+.glass-drawer {
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  border-radius: 28px;
+  border: 1px solid var(--glass-border);
+  background: linear-gradient(
+    165deg,
+    rgba(16, 42, 34, 0.86),
+    rgba(16, 42, 34, 0.78) 55%,
+    rgba(49, 92, 67, 0.74)
+  );
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  box-shadow: 0 24px 70px rgba(4, 18, 13, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+/* ---------- Admin sidebar (floating frosted glass) ---------- */
+.glass-sidebar {
+  background: linear-gradient(
+    165deg,
+    rgba(16, 42, 34, 0.90),
+    rgba(16, 42, 34, 0.76) 55%,
+    rgba(49, 92, 67, 0.70)
+  );
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  box-shadow: 0 18px 50px rgba(16, 42, 34, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: var(--glass-text);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  transition: transform 300ms var(--glass-ease), width 300ms var(--glass-ease);
+}
+.glass-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.glass-nav-item {
+  border: 1px solid transparent;
+  border-radius: 14px;
+  transition: background var(--glass-dur) var(--glass-ease),
+    border-color var(--glass-dur) var(--glass-ease), color var(--glass-dur) var(--glass-ease);
+}
+.glass-nav-item:hover {
+  background: var(--glass-hover);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.glass-nav-item--active {
+  background: var(--glass-active);
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.glass-sidebar-toggle {
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  width: 2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.75);
+  background: var(--glass-bg);
+  transition: background var(--glass-dur) var(--glass-ease), color var(--glass-dur) var(--glass-ease);
+}
+.glass-sidebar-toggle:hover {
+  background: var(--glass-hover);
+  color: #fff;
+}
+.glass-sidebar-toggle svg {
+  transition: transform var(--glass-dur) var(--glass-ease);
+}
+.glass-sidebar--collapsed .glass-sidebar-toggle svg {
+  transform: rotate(180deg);
+}
+
+/* Desktop: floating sticky sidebar; collapsed = icon rail */
+@media (min-width: 1024px) {
+  .glass-sidebar {
+    position: sticky;
+    top: 16px;
+    height: calc(100svh - 32px);
+    margin: 16px 0 16px 16px;
+    flex-shrink: 0;
+  }
+  .glass-sidebar--collapsed {
+    width: 82px;
+  }
+  .glass-sidebar--collapsed .glass-nav-label {
+    display: none;
+  }
+  .glass-sidebar--collapsed .glass-nav-item {
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+  .glass-sidebar--collapsed a[href="/"] > span > span {
+    display: none;
+  }
+  .glass-sidebar--collapsed .glass-sidebar-head {
+    justify-content: center;
+  }
+}
+
+/* Mobile / tablet: floating drawer sliding in from the left */
+@media (max-width: 1023px) {
+  .glass-sidebar {
+    position: fixed;
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    height: auto;
+    width: min(300px, calc(100vw - 24px));
+    transform: translateX(calc(-100% - 20px));
+  }
+  .glass-sidebar.is-open {
+    transform: translateX(0);
+  }
+}
+
+/* ---------- Buttons & chips ---------- */
+.glass-button {
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 20px rgba(16, 42, 34, 0.14);
+  transition: background var(--glass-dur) var(--glass-ease),
+    border-color var(--glass-dur) var(--glass-ease),
+    box-shadow var(--glass-dur) var(--glass-ease),
+    transform var(--glass-dur) var(--glass-ease), color var(--glass-dur) var(--glass-ease);
+}
+.glass-button:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 26px rgba(16, 42, 34, 0.20);
+}
+.glass-button:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.glass-chip {
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 16px rgba(0, 0, 0, 0.12);
+  transition: background var(--glass-dur) var(--glass-ease),
+    border-color var(--glass-dur) var(--glass-ease), color var(--glass-dur) var(--glass-ease),
+    transform var(--glass-dur) var(--glass-ease);
+}
+
+/* ---------- Form fields ---------- */
+.glass-field,
+.glass-surface input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.glass-surface select,
+.glass-surface textarea,
+.glass-panel--light input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.glass-panel--light select,
+.glass-panel--light textarea,
+.glass-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.glass-dark select,
+.glass-dark textarea {
+  border-radius: 12px;
+  transition: background var(--glass-dur) var(--glass-ease),
+    border-color var(--glass-dur) var(--glass-ease),
+    box-shadow var(--glass-dur) var(--glass-ease);
+}
+
+/* Frosted field treatment inside glass containers */
+.glass-surface input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="search"]),
+.glass-surface select,
+.glass-surface textarea,
+.glass-panel--light input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.glass-panel--light select,
+.glass-panel--light textarea {
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(16, 42, 34, 0.16);
+  padding: 0.6rem 0.9rem;
+  box-shadow: inset 0 1px 2px rgba(16, 42, 34, 0.06);
+  color: var(--glass-light-text);
+}
+.glass-surface textarea,
+.glass-panel--light textarea {
+  padding-block: 0.75rem;
+}
+/* Preserve the earth-toned invalid indication on frosted fields */
+.glass-surface [aria-invalid="true"],
+.glass-panel--light [aria-invalid="true"],
+.glass-field[aria-invalid="true"] {
+  border-color: rgba(121, 92, 66, 0.85);
+}
+.glass-surface input:focus,
+.glass-surface select:focus,
+.glass-surface textarea:focus,
+.glass-panel--light input:focus,
+.glass-panel--light select:focus,
+.glass-panel--light textarea:focus,
+.glass-field:focus {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(156, 126, 76, 0.65);
+  box-shadow: 0 0 0 3px rgba(185, 154, 101, 0.22), inset 0 1px 2px rgba(16, 42, 34, 0.05);
+  outline: none;
+}
+.glass-surface ::placeholder,
+.glass-panel--light ::placeholder,
+.glass-field::placeholder {
+  color: rgba(16, 42, 34, 0.42);
+}
+.glass-surface select option,
+.glass-panel--light select option,
+.glass-field option {
+  background: #faf8f2;
+  color: #102a22;
+}
+
+/* Standalone frosted fields (catalog / FAQ search bars) */
+.glass-field {
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(16, 42, 34, 0.16);
+  box-shadow: inset 0 1px 2px rgba(16, 42, 34, 0.06);
+  color: var(--glass-light-text);
+}
+.glass-field::placeholder {
+  color: rgba(16, 42, 34, 0.42);
+}
+/* Keep text clear of the trailing clear/icon buttons on these fields */
+#plant-search,
+#faq-search {
+  padding-right: 2.75rem;
+}
+#admin-password,
+#db-password-input {
+  padding-right: 3.75rem;
+  padding-left: 0.9rem;
+}
+
+/* ---------- Modals & dropdown-style panels ---------- */
+/* Admin editor forms are direct children of the dialog overlay */
+[role="dialog"][aria-modal="true"] > form {
+  background: rgba(250, 248, 243, 0.80);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--glass-radius);
+  box-shadow: 0 24px 70px rgba(4, 18, 13, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  color: var(--glass-light-text);
+}
+[role="dialog"][aria-modal="true"] > form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[role="dialog"][aria-modal="true"] > form select,
+[role="dialog"][aria-modal="true"] > form textarea {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(16, 42, 34, 0.16);
+  border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+  color: var(--glass-light-text);
+  box-shadow: inset 0 1px 2px rgba(16, 42, 34, 0.06);
+}
+[role="dialog"][aria-modal="true"] > form input:focus,
+[role="dialog"][aria-modal="true"] > form select:focus,
+[role="dialog"][aria-modal="true"] > form textarea:focus {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(156, 126, 76, 0.65);
+  box-shadow: 0 0 0 3px rgba(185, 154, 101, 0.22);
+  outline: none;
+}
+
+/* ---------- Accordion / tables ---------- */
+.glass-accordion {
+  background: var(--glass-light-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid var(--glass-light-border);
+  outline: 1px solid var(--glass-light-edge);
+  outline-offset: -1px;
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-light-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+}
+
+.verdant-table thead th {
+  background: rgba(255, 255, 255, 0.35);
+}
+.verdant-table tbody tr {
+  transition: background var(--glass-dur) var(--glass-ease);
+}
+.verdant-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.40);
+}
+
+/* ---------- Plant cards ---------- */
+.plant-card .card-sheen {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 30px rgba(16, 42, 34, 0.14);
+  transition: transform var(--glass-dur) var(--glass-ease),
+    box-shadow var(--glass-dur) var(--glass-ease);
+}
+.plant-card:hover .card-sheen,
+.plant-card:focus-visible .card-sheen {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 44px rgba(16, 42, 34, 0.24);
+}
+
+/* ---------- Footer ---------- */
+.glass-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Page entrance ---------- */
+@keyframes glass-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.glass-enter {
+  animation: glass-enter 300ms var(--glass-ease) both;
+}
+
+/* ---------- Fallback: no backdrop-filter support ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel,
+  .glass-dark,
+  .glass-drawer,
+  .glass-sidebar {
+    background: rgba(16, 42, 34, 0.92);
+  }
+  .glass-surface,
+  .glass-panel--light,
+  .glass-nav--visible,
+  .glass-accordion,
+  [role="dialog"][aria-modal="true"] > form {
+    background: rgba(250, 248, 243, 0.96);
+  }
+  .glass-surface input,
+  .glass-surface select,
+  .glass-surface textarea,
+  .glass-field {
+    background: #ffffff;
+  }
+}
+
+/* ---------- Mobile tuning: gentler blur, touch targets ---------- */
+@media (max-width: 767px) {
+  :root {
+    --glass-blur: 16px;
+    --glass-radius: 20px;
+  }
+  body {
+    background-attachment: scroll;
+  }
+  .glass-nav {
+    margin: 8px 10px 0;
+    border-radius: 20px;
+  }
+  .glass-drawer {
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    border-radius: 24px;
+  }
+  .glass-button,
+  .glass-field {
+    min-height: 44px;
+  }
+  .glass-sidebar .glass-nav-item {
+    min-height: 44px;
+  }
+  .glass-surface input:not([type="checkbox"]):not([type="radio"]),
+  .glass-surface select,
+  .glass-panel--light input:not([type="checkbox"]):not([type="radio"]),
+  .glass-panel--light select {
+    min-height: 44px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .glass-panel,
+  .glass-panel--light,
+  .glass-surface,
+  .glass-dark,
+  .glass-nav,
+  .glass-sidebar,
+  .glass-button,
+  .glass-chip,
+  .glass-field,
+  .plant-card .card-sheen {
+    transition: none;
+  }
+  .glass-surface:hover,
+  .glass-dark:hover,
+  .glass-button:hover,
+  .plant-card:hover .card-sheen {
+    transform: none;
+  }
+  .glass-enter {
+    animation: none;
+  }
+}

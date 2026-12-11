@@ -7,6 +7,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { useRef } from "react";
+import { useSiteSettings } from "@/context/SiteSettingsContext";
 import { BotanicalOrb } from "./BotanicalOrb";
 import { CtaButton, TextLink } from "./Button";
 import { ArrowDown, DropIcon, LeafIcon, SunIcon } from "./Icons";
@@ -61,6 +62,12 @@ function RotatingSeal() {
 export function Hero({ introReady = true }) {
   const reduce = useReducedMotion();
   const heroRef = useRef(null);
+  const { settings } = useSiteSettings();
+  const line1 = settings.hero_headline_line1 || "Bring Nature";
+  const line2 = settings.hero_headline_line2 || "Closer to Home.";
+  const subtext =
+    settings.hero_subtext ||
+    "Discover beautiful plants and thoughtfully curated botanical collections that bring freshness, natural elegance, and life into your everyday spaces.";
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -127,27 +134,26 @@ export function Hero({ introReady = true }) {
           <h1 id="hero-heading" className="serif-display text-[clamp(3rem,8.2vw,7.75rem)] leading-[0.94] text-charcoal sm:text-[clamp(2.4rem,5.2vw,7.3rem)]">
             <span className="block overflow-hidden pb-[0.07em]">
               <motion.span variants={line} className="block">
-                Nature, <span className="italic-accent text-botanical">reimagined</span>
+                {line1}
               </motion.span>
             </span>
             <span className="block overflow-hidden pb-[0.09em]">
               <motion.span variants={line} className="block">
-                for modern living.
+                <span className="italic-accent text-botanical">{line2}</span>
               </motion.span>
             </span>
           </h1>
 
           <motion.p
             variants={fadeUp}
-            className="body-copy mt-6 max-w-[385px] sm:mt-7 sm:text-[15px]"
+            className="body-copy mt-6 max-w-[410px] sm:mt-7 sm:text-[15px]"
           >
-            Discover a world where natural beauty meets thoughtful design. Bring timeless
-            botanical elegance into the spaces you call home.
+            {subtext}
           </motion.p>
 
           <motion.div variants={fadeUp} className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 sm:mt-8">
-            <CtaButton to="/products">Explore collection</CtaButton>
-            <TextLink to="/about">Discover our story</TextLink>
+            <CtaButton to="/products">Explore Our Plants</CtaButton>
+            <TextLink to="/about">Discover Our Story</TextLink>
           </motion.div>
 
           <motion.div
@@ -213,7 +219,7 @@ export function Hero({ introReady = true }) {
             initial={reduce ? false : { opacity: 0, y: 26 }}
             animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
             transition={{ duration: 1, delay: 1.05, ease: botanicalEase }}
-            className="absolute bottom-[5%] right-0 z-30 w-[178px] border border-forest/10 bg-ivory/93 p-3.5 shadow-[0_24px_60px_-30px_rgba(36,35,33,0.55)] backdrop-blur-md sm:bottom-[6%] sm:w-[190px] sm:p-4 lg:w-[238px] lg:p-5"
+            className="glass-surface absolute bottom-[5%] right-0 z-30 w-[178px] rounded-sm p-3.5 sm:bottom-[6%] sm:w-[190px] sm:p-4 lg:w-[238px] lg:p-5"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

@@ -1,24 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #f4efe6;
-  --color-beige: #e8dfd2;
-  --color-porcelain: #faf8f3;
-  --color-cream: #faf8f3;
-  --color-forest: #242321;
-  --color-charcoal: #242321;
-  --color-champagne: #c5a477;
-  --color-champagne-deep: #a98a5f;
+  --color-ivory: #f5f1e8;
+  --color-beige: #e9e2d4;
+  --color-porcelain: #faf8f2;
+  --color-cream: #faf8f2;
+  --color-forest: #102a22;
+  --color-charcoal: #202722;
+  --color-olive: #252d24;
+  --color-champagne: #b99a65;
+  --color-champagne-deep: #9c7e4c;
   --color-taupe: #b8a99a;
   --color-taupe-soft: #ded5c8;
-  --color-gold: #c5a477;
-  --color-earth: #96593f;
+  --color-gold: #b99a65;
+  --color-earth: #795c42;
 
-  --color-botanical: #7f6546;
-  --color-sage: #c5a477;
-  --color-sage-soft: #e3d9ca;
+  --color-botanical: #315c43;
+  --color-sage: #a8b89a;
+  --color-sage-soft: #dde5d5;
 
-  --font-serif: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Playfair Display", "Times New Roman", Georgia, serif;
   --font-sans: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-label: "Inter", "Manrope", ui-sans-serif, sans-serif;
 
@@ -27,7 +28,7 @@
 
 :root {
   --edge: clamp(1.25rem, 4vw, 4.5rem);
-  --hairline: rgba(36, 35, 33, 0.14);
+  --hairline: rgba(16, 42, 34, 0.14);
 }
 
 * {
@@ -310,6 +311,46 @@ nav a {
 
 ::view-transition-old(root) {
   animation: none;
+}
+
+/* Glassmorphism & Bootstrap-compatible custom botanical surfaces */
+.glass-surface {
+  background: rgba(250, 248, 242, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(16, 42, 34, 0.12);
+  box-shadow: 0 24px 60px -36px rgba(16, 42, 34, 0.38);
+}
+
+.glass-dark {
+  background: rgba(16, 42, 34, 0.74);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(250, 248, 242, 0.16);
+  box-shadow: 0 24px 60px -34px rgba(16, 42, 34, 0.65);
+}
+
+.verdant-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-forest);
+}
+
+.verdant-table th {
+  font-family: var(--font-label);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(16, 42, 34, 0.55);
+  border-bottom: 1px solid rgba(16, 42, 34, 0.14);
+  padding: 0.85rem 1rem;
+}
+
+.verdant-table td {
+  border-bottom: 1px solid rgba(16, 42, 34, 0.08);
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
 }
 
 /* Scrollbar */

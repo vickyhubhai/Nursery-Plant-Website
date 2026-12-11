@@ -1,10 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CtaButton, TextLink } from "@/components/Button";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { CloseIcon, LeafIcon } from "@/components/Icons";
+import { JsonLd } from "@/components/JsonLd";
 import { PageIntro } from "@/components/PageIntro";
+import { PageMeta } from "@/components/PageMeta";
 import { Reveal, SectionTag } from "@/components/Motion";
-import { faqCategories, faqs } from "@/data/content";
+import { faqCategories, faqs as fallbackFaqs } from "@/data/content";
+import { fetchFaqs } from "@/services/api";
 import { cn } from "@/utils/cn";
 
 const categoryLabels = {
@@ -17,6 +20,17 @@ const categoryLabels = {
 export default function FaqsPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
+  const [faqs, setFaqs] = useState(fallbackFaqs);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchFaqs({ signal: controller.signal })
+      .then((list) => {
+        if (Array.isArray(list) && list.length > 0) setFaqs(list);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -26,12 +40,36 @@ export default function FaqsPage() {
       if (!term) return true;
       return `${faq.question} ${faq.answer}`.toLowerCase().includes(term);
     });
-  }, [query, category]);
+  }, [query, category, faqs]);
 
   const grouped = category === "all" && query === "";
 
+  // Schema mirrors only the questions currently rendered, so the structured data
+  // never claims content that isn't visible on the page.
+  const faqSchema = useMemo(
+    () => ({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: filtered.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    }),
+    [filtered]
+  );
+
   return (
     <>
+      <PageMeta
+        title="Frequently Asked Questions — Verdant Botanical Atelier"
+        description="Honest answers about indoor plant light, watering schedules, repotting, beginner plants, and Verdant studio consultations."
+        path="/faqs"
+      />
+      <JsonLd id="faq-page" data={filtered.length > 0 ? faqSchema : null} />
       <PageIntro
         eyebrow="Good questions"
         index="06"
@@ -61,7 +99,7 @@ export default function FaqsPage() {
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="e.g. watering, low light…"
-                    className="h-12 w-full border-b border-forest/20 bg-transparent pr-10 text-[12.5px] text-forest outline-none transition-colors placeholder:text-[11px] placeholder:text-forest/30 focus:border-botanical"
+                    className="glass-field h-12 w-full border-b border-forest/20 bg-transparent pr-10 text-[12.5px] text-forest outline-none transition-colors placeholder:text-[11px] placeholder:text-forest/30 focus:border-botanical"
                   />
                   {query ? (
                     <button

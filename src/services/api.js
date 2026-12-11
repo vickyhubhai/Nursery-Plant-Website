@@ -1,18 +1,24 @@
+import {
+  blogPosts as fallbackBlogPosts,
+  defaultSiteSettings,
+  faqs as fallbackFaqs,
+  plantCategories as fallbackCategories,
+} from "@/data/content";
+
 const DEFAULT_API_BASE_URL = "https://nursery-plant-backend.onrender.com/api";
 
 function getApiBaseUrl() {
-  const configured = process.env.VITE_API_BASE_URL || process.env.REACT_APP_API_URL;
+  const configured = import.meta.env.VITE_API_BASE_URL;
   const resolved =
     typeof configured === "string" && configured.trim() !== ""
       ? configured.trim().replace(/\/+$/, "")
       : DEFAULT_API_BASE_URL;
 
-  // In local webpack-dev-server, proxy remote HTTPS backends via /api to avoid browser CORS blocks
+  // In the local Vite dev server, proxy the remote HTTPS backend via /api to avoid browser CORS blocks
   if (
-    process.env.NODE_ENV === "development" &&
+    import.meta.env.DEV &&
     typeof window !== "undefined" &&
     (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") &&
-    window.location.port === "3000" &&
     resolved.startsWith("https://")
   ) {
     return "/api";
@@ -164,12 +170,16 @@ export async function fetchGallery({ category = "all", limit, signal } = {}) {
 /**
  * Submits a contact enquiry to the PHP/PostgreSQL API.
  */
-export async function submitContactInquiry({ name, email, subject, message, plantSlug, website = "" }, { signal } = {}) {
+export async function submitContactInquiry(
+  { name, email, phone = "", subject, message, plantSlug, website = "" },
+  { signal } = {}
+) {
   return request("/contact.php", {
     method: "POST",
     body: {
       name,
       email,
+      phone: phone || "",
       subject,
       message,
       plantSlug: plantSlug || null,
@@ -179,12 +189,155 @@ export async function submitContactInquiry({ name, email, subject, message, plan
   });
 }
 
+export async function fetchCategories({ signal } = {}) {
+  try {
+    const payload = await request("/categories.php", { signal });
+    if (Array.isArray(payload?.data) && payload.data.length > 0) {
+      return payload.data;
+    }
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
+  }
+  return fallbackCategories.filter((c) => c.id !== "all");
+}
+
+export async function fetchFaqs({ category = "all", search = "", signal } = {}) {
+  try {
+    const payload = await request("/faqs.php", {
+      params: {
+        category: category && category !== "all" ? category : undefined,
+        search: search.trim() || undefined,
+      },
+      signal,
+    });
+    if (Array.isArray(payload?.data)) {
+      return payload.data;
+    }
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
+  }
+  const term = search.trim().toLowerCase();
+  return fallbackFaqs.filter((f) => {
+    const catMatch = category === "all" || f.category === category;
+    if (!catMatch) return false;
+    if (!term) return true;
+    return `${f.question} ${f.answer}`.toLowerCase().includes(term);
+  });
+}
+
+export async function fetchBlogPosts({ category = "all", search = "", signal } = {}) {
+  try {
+    const payload = await request("/blog.php", {
+      params: {
+        category: category && category !== "all" ? category : undefined,
+        search: search.trim() || undefined,
+      },
+      signal,
+    });
+    if (Array.isArray(payload?.data)) {
+      return payload.data;
+    }
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
+  }
+  const term = search.trim().toLowerCase();
+  return fallbackBlogPosts.filter((p) => {
+    const catMatch = category === "all" || p.category === category;
+    if (!catMatch) return false;
+    if (!term) return true;
+    return `${p.title} ${p.excerpt} ${p.category}`.toLowerCase().includes(term);
+  });
+}
+
+export async function fetchBlogPostBySlug(slug, { signal } = {}) {
+  if (!slug) return null;
+  try {
+    const payload = await request("/blog.php", { params: { slug }, signal });
+    if (payload?.data) return payload.data;
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
+  }
+  return fallbackBlogPosts.find((p) => p.slug === slug) || null;
+}
+
+export async function fetchTestimonials({ signal } = {}) {
+  try {
+    const payload = await request("/testimonials.php", { signal });
+    return Array.isArray(payload?.data) ? payload.data : [];
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
+    return [];
+  }
+}
+
+export async function submitTestimonial({ authorName, roleOrContext, quote, plantName = "", website = "" }, { signal } = {}) {
+  return request("/testimonials.php", {
+    method: "POST",
+    body: { authorName, roleOrContext, quote, plantName, website },
+    signal,
+  });
+}
+
+export async function subscribeNewsletter({ email, name = "", website = "" }, { signal } = {}) {
+  return request("/newsletter.php", {
+    method: "POST",
+    body: { email, name, website },
+    signal,
+  });
+}
+
+export async function fetchSiteSettings({ signal } = {}) {
+  try {
+    const payload = await request("/settings.php", { signal });
+    if (payload?.data && typeof payload.data === "object") {
+      return { ...defaultSiteSettings, ...payload.data };
+    }
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
+  }
+  return defaultSiteSettings;
+}
+
+export async function uploadStudioImage(token, file, { signal } = {}) {
+  const url = buildUrl("/upload.php");
+  const formData = new FormData();
+  formData.append("image", file);
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+    signal,
+  });
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+  if (!response.ok) {
+    throw new ApiError(payload?.error || `Upload failed (${response.status}).`, {
+      status: response.status,
+      data: payload,
+    });
+  }
+  return payload?.data || null;
+}
+
+function dbAuthHeaders() {
+  const token = getStoredAdminToken();
+  return token ? { Authorization: `Bearer ${token}` } : undefined;
+}
+
 /**
  * Fetches PostgreSQL database storage, live table data, and every project file's storage size.
  */
 export async function fetchDbStorage({ password, table, signal } = {}) {
   const payload = await request("/db.php", {
     method: "POST",
+    headers: dbAuthHeaders(),
     body: { action: "inspect", password: password || "", table: table || undefined },
     signal,
   });
@@ -197,6 +350,7 @@ export async function fetchDbStorage({ password, table, signal } = {}) {
 export async function createDbRow({ password, table, data, signal } = {}) {
   return request("/db.php", {
     method: "POST",
+    headers: dbAuthHeaders(),
     body: { action: "create", password: password || "", table, data },
     signal,
   });
@@ -208,6 +362,7 @@ export async function createDbRow({ password, table, data, signal } = {}) {
 export async function updateDbRow({ password, table, pkValue, data, signal } = {}) {
   return request("/db.php", {
     method: "POST",
+    headers: dbAuthHeaders(),
     body: { action: "update", password: password || "", table, pkValue, data },
     signal,
   });
@@ -219,6 +374,7 @@ export async function updateDbRow({ password, table, pkValue, data, signal } = {
 export async function deleteDbRow({ password, table, pkValue, signal } = {}) {
   return request("/db.php", {
     method: "POST",
+    headers: dbAuthHeaders(),
     body: { action: "delete", password: password || "", table, pkValue },
     signal,
   });

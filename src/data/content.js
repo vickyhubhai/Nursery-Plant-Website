@@ -597,3 +597,223 @@ export const faqs = [
     category: "studio",
   },
 ];
+
+export const botanicalCollections = [
+  {
+    slug: "low-light-living",
+    number: "01",
+    title: "Low-Light Living",
+    subtitle: "Resilient foliage for shaded rooms and north-facing corners",
+    description:
+      "Selected for interiors with modest daylight — plants that hold their form and deep green colour without demanding a sunny windowsill.",
+    image: "/images/snake-plant.webp",
+    alt: "Snake plant upright banded leaves in soft interior light",
+    filterCategory: "foliage",
+    plantSlugs: ["snake-plant", "zz-plant", "pothos", "jade-plant"],
+  },
+  {
+    slug: "beginner-companions",
+    number: "02",
+    title: "Beginner Companions",
+    subtitle: "Forgiving species for building a calm care routine",
+    description:
+      "Dependable houseplants that communicate clearly and forgive an occasional missed watering while you learn the light in your home.",
+    image: "/images/gallery-vines.webp",
+    alt: "Trailing pothos vines in terracotta pots on wooden nursery shelves",
+    filterCategory: "all",
+    plantSlugs: ["snake-plant", "pothos", "zz-plant", "aloe-vera", "monstera-deliciosa"],
+  },
+  {
+    slug: "sculptural-statements",
+    number: "03",
+    title: "Sculptural Statement Plants",
+    subtitle: "Architectural scale and expressive foliage",
+    description:
+      "Broad leaves and upright trunks that act as living architecture in bright living rooms, hallways, and studios.",
+    image: "/images/monstera.webp",
+    alt: "Monstera deliciosa with broad split leaves in a quiet room",
+    filterCategory: "tropical",
+    plantSlugs: ["monstera-deliciosa", "fiddle-leaf-fig", "bird-of-paradise", "rubber-plant"],
+  },
+  {
+    slug: "sunlit-sill-succulents",
+    number: "04",
+    title: "Sunlit Sill Succulents",
+    subtitle: "Compact, drought-tolerant forms for bright windows",
+    description:
+      "Fleshy rosettes and slow-growing companions happiest on sunny sills with freely draining potting mix.",
+    image: "/images/aloe-vera.webp",
+    alt: "Aloe vera rosette beside a sunlit window",
+    filterCategory: "succulent",
+    plantSlugs: ["aloe-vera", "jade-plant"],
+  },
+];
+
+export const plantCareGuides = [
+  {
+    id: "watering",
+    number: "01",
+    title: "Watering Rhythm",
+    summary: "Check the soil below the surface rather than watering on a fixed weekday.",
+    guidance: [
+      "Press a finger two to three centimetres into the potting mix before watering; most foliage plants prefer the upper layer to feel dry first.",
+      "Water thoroughly until moisture drains from the base hole, then empty the saucer after fifteen minutes so roots never sit in standing water.",
+      "Reduce watering frequency in cooler or overcast months when indoor growth naturally slows.",
+    ],
+  },
+  {
+    id: "sunlight",
+    number: "02",
+    title: "Sunlight & Placement",
+    summary: "Match each plant to the actual daylight reaching your room.",
+    guidance: [
+      "Bright, indirect light means ample daylight without harsh midday sunbeams resting directly on the leaves.",
+      "Low-light tolerant plants like Snake Plant and ZZ Plant handle shaded corners well, though they still require some ambient daylight.",
+      "Rotate pots a quarter-turn every couple of weeks so stems and leaves grow evenly toward the window.",
+    ],
+  },
+  {
+    id: "soil",
+    number: "03",
+    title: "Soil & Drainage",
+    summary: "Healthy roots rely on air pockets as much as moisture.",
+    guidance: [
+      "Choose pots with genuine drainage holes rather than sealed cachepots, or keep plants in nursery liners nested inside decorative planters.",
+      "Tropical aroids such as Monstera prefer airy mixes enriched with bark and perlite; succulents need gritty, fast-draining blends.",
+      "If water pools on the surface or runs straight down the gap between pot and root ball, it may be time to refresh the mix.",
+    ],
+  },
+  {
+    id: "humidity",
+    number: "04",
+    title: "Humidity & Temperature",
+    summary: "Steady indoor warmth and gentle airflow prevent unnecessary leaf stress.",
+    guidance: [
+      "Most indoor plants settle comfortably between 18°C and 27°C, away from cold window draughts or direct heater vents.",
+      "Grouping humidity-loving ferns and peace lilies together creates a softer microclimate around their foliage.",
+      "Wipe broad leaves occasionally with a damp, soft cloth so dust does not block light absorption.",
+    ],
+  },
+  {
+    id: "repotting",
+    number: "05",
+    title: "Repotting & Fertilizing",
+    summary: "Give roots room to expand only when the plant genuinely asks for it.",
+    guidance: [
+      "Wait a few weeks after bringing a new plant home before repotting so it can adjust to your light first.",
+      "When roots circle tightly at the drainage holes, move up just one pot size (2–4 cm wider) during spring or early summer.",
+      "Feed lightly during active spring and summer growth with a balanced, diluted liquid houseplant feed; pause feeding in winter.",
+    ],
+  },
+  {
+    id: "troubleshooting",
+    number: "06",
+    title: "Common Plant Signals",
+    summary: "Reading leaf changes calmly before making sudden adjustments.",
+    guidance: [
+      "Soft, yellowing lower leaves often point to overly wet soil or poor drainage rather than thirst.",
+      "Crisp, dry leaf tips commonly signal low ambient humidity, irregular drying, or overly harsh direct afternoon sun.",
+      "Inspect the undersides of leaves periodically for early signs of pests and isolate any affected plant promptly.",
+    ],
+  },
+];
+
+export const blogPosts = [
+  {
+    id: 1,
+    slug: "understanding-bright-indirect-light",
+    title: "Understanding Bright, Indirect Light in Real Rooms",
+    author: "Verdant Studio",
+    category: "Light & Placement",
+    excerpt: "A practical way to read the windows in your home before choosing a plant.",
+    content: [
+      "Most care labels ask for bright, indirect light, yet few explain what that looks like in an ordinary apartment. In practice, it means a spot where a plant can see a generous patch of open sky without the sun resting directly on its leaves through midday.",
+      "Stand where you plan to place your pot and look toward the window. If you can comfortably read a book there without switching on a lamp for most of the day, and harsh afternoon beams do not scorch the wall, you have bright indirect light.",
+      "Notice how light shifts across seasons. A south-facing sill in winter can be gentle enough for foliage plants, whereas the same spot in May may call for stepping the pot a metre or two back into the room.",
+    ],
+    featuredImage: "/images/hero-interior.webp",
+    alt: "Sunlight filtering across indoor tropical foliage in a calm living room",
+    metaTitle: "Understanding Bright, Indirect Light — Verdant Botanical Journal",
+    metaDescription: "How to evaluate window light in your home and place indoor plants where they genuinely thrive.",
+    publishedAt: "2026-03-10T09:00:00Z",
+  },
+  {
+    id: 2,
+    slug: "best-indoor-plants-for-beginners",
+    title: "Choosing Your First Three Houseplants",
+    author: "Verdant Studio",
+    category: "Beginner Guides",
+    excerpt: "Why starting with three resilient companions beats crowding a windowsill on day one.",
+    content: [
+      "The quiet secret to keeping houseplants well is not owning a shelf of rare varieties — it is learning the rhythm of two or three forgiving plants first.",
+      "A Snake Plant teaches patience with water, thriving in lower light and dry spells. A Golden Pothos shows you when it is thirsty through a subtle softening of its leaves. A ZZ Plant rewards consistency without demanding weekly attention.",
+      "When you live with three dependable plants for a season, you quickly begin to read soil moisture, dry air, and changing daylight instinctively.",
+    ],
+    featuredImage: "/images/snake-plant.webp",
+    alt: "Architectural snake plant leaves in warm interior daylight",
+    metaTitle: "Choosing Your First Three Houseplants — Verdant Botanical Journal",
+    metaDescription: "Start your indoor garden with resilient beginner houseplants matched to real light and routines.",
+    publishedAt: "2026-03-18T09:00:00Z",
+  },
+  {
+    id: 3,
+    slug: "how-to-care-for-monstera-deliciosa",
+    title: "Living With a Monstera Deliciosa",
+    author: "Verdant Studio",
+    category: "Species Focus",
+    excerpt: "Giving broad split leaves the room, light, and support they naturally look for.",
+    content: [
+      "Monstera deliciosa earns its popularity through honesty: when it receives steady, filtered daylight and a well-aerated potting mix, each new leaf unfolds larger and more deeply fenestrated than the last.",
+      "Avoid watering on a fixed calendar. Check the top five centimetres of mix with your fingers and water thoroughly only when that upper layer has dried. Excess water sitting in a saucer is far more harmful than a slightly late watering.",
+      "Every month or two, wipe the broad leaves gently with a damp cloth so dust never blocks the daylight they rely on.",
+    ],
+    featuredImage: "/images/monstera.webp",
+    alt: "Monstera deliciosa with broad fenestrated leaves in a ceramic pot",
+    metaTitle: "Living With a Monstera Deliciosa — Verdant Botanical Journal",
+    metaDescription: "Practical care notes on watering, potting mix, and light for Monstera deliciosa indoors.",
+    publishedAt: "2026-04-02T09:00:00Z",
+  },
+  {
+    id: 4,
+    slug: "common-watering-mistakes-and-drainage",
+    title: "Why Drainage Matters More Than Your Watering Schedule",
+    author: "Verdant Studio",
+    category: "Water & Soil",
+    excerpt: "Most indoor plant stress begins below the surface when roots run short of air.",
+    content: [
+      "Roots need oxygen just as much as they need moisture. When potting soil stays saturated for days, root hairs struggle to breathe, leading to yellowing lower leaves that often look indistinguishable from thirst.",
+      "Always pair a plant with a pot that has a clear drainage hole and a chunky, breathable mix suited to its species — bark and perlite for tropical aroids, grit and coarse sand for succulents.",
+      "After watering thoroughly, empty the saucer fifteen minutes later. That single habit prevents more houseplant setbacks than any fertilizer.",
+    ],
+    featuredImage: "/images/service-care.webp",
+    alt: "Hands repotting a healthy indoor plant with fresh draining soil mix",
+    metaTitle: "Why Drainage Matters More Than Your Watering Schedule — Verdant Botanical Journal",
+    metaDescription: "Learn how soil aeration, drainage holes, and seasonal watering prevent root stress in houseplants.",
+    publishedAt: "2026-04-14T09:00:00Z",
+  },
+];
+
+export const defaultSiteSettings = {
+  hero_headline_line1: "Bring Nature",
+  hero_headline_line2: "Closer to Home.",
+  hero_subtext:
+    "Discover beautiful plants and thoughtfully curated botanical collections that bring freshness, natural elegance, and life into your everyday spaces.",
+  home_video_url: "",
+  home_video_heading: "Slow light. Deep green.",
+  home_video_subheading: "A living calm.",
+  about_headline: "Rooted in Nature. Designed for Living.",
+  about_story:
+    "We see plants as more than decoration. They are living sculpture — quiet presences that soften a room, slow the pace, and remind us to care for something beyond ourselves.",
+  cta_headline: "Let Nature Become Part of Your Story.",
+  cta_subtext:
+    "Explore our botanical collections and discover the beauty of bringing plants into your spaces.",
+  contact_email: "thegreatlordvicky185@gmail.com",
+  contact_phone: "",
+  instagram_url: "https://www.instagram.com/itsvicky.root",
+  pinterest_url: "https://www.pinterest.com/",
+  footer_description:
+    "A botanical atelier for considered greenery — plants chosen for character, cared for from the root, and placed to belong.",
+  seo_default_title: "Verdant — Botanical Nursery & Atelier",
+  seo_default_description:
+    "Discover thoughtfully curated houseplants, botanical styling services, and honest plant care guidance from Verdant.",
+};

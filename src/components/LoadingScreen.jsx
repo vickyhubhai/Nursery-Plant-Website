@@ -112,10 +112,10 @@ export function LoadingScreen({ onComplete }) {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: finishing ? 0 : 1 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-12 font-serif text-lg italic text-cream/65 sm:text-xl"
+          transition={{ duration: 0.6, delay: 0.25 }}
+          className="mt-12 font-serif text-lg italic text-cream/70 sm:text-xl"
         >
-          Something beautiful is growing.
+          Growing Something Beautiful...
         </motion.p>
       </div>
 

@@ -2,6 +2,7 @@ import { CtaButton, TextLink } from "@/components/Button";
 import { CheckIcon, featureIcon, LeafIcon } from "@/components/Icons";
 import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
 import { PageIntro } from "@/components/PageIntro";
+import { PageMeta } from "@/components/PageMeta";
 import { SmartImage } from "@/components/SmartImage";
 import { features } from "@/data/content";
 
@@ -33,6 +34,12 @@ const maintenance = [
 export default function WhyChooseUsPage() {
   return (
     <>
+      <PageMeta
+        title="Why Choose Verdant — Quality & Honest Plant Care"
+        description="Discover Verdant's commitments to root health, honest placement advice, and ongoing support."
+        path="/why-choose-us"
+        image="/images/service-arrange.webp"
+      />
       <PageIntro
         eyebrow="Why Verdant"
         index="04"

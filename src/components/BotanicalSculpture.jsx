@@ -1,10 +1,10 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
 /** A slender, curved leaf that grows from the origin toward its tip. */
 function useLeafGeometry() {
-  return useMemo(() => {
+  const geometry = useMemo(() => {
     const shape = new THREE.Shape();
     shape.moveTo(0, 0);
     shape.bezierCurveTo(0.2, 0.16, 0.3, 0.52, 0.19, 0.82);
@@ -12,7 +12,7 @@ function useLeafGeometry() {
     shape.bezierCurveTo(-0.07, 1.06, -0.14, 0.96, -0.19, 0.82);
     shape.bezierCurveTo(-0.3, 0.52, -0.2, 0.16, 0, 0);
 
-    const geometry = new THREE.ExtrudeGeometry(shape, {
+    const geo = new THREE.ExtrudeGeometry(shape, {
       depth: 0.028,
       bevelEnabled: true,
       bevelThickness: 0.012,
@@ -20,9 +20,17 @@ function useLeafGeometry() {
       bevelSegments: 2,
       curveSegments: 20,
     });
-    geometry.computeVertexNormals();
-    return geometry;
+    geo.computeVertexNormals();
+    return geo;
   }, []);
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
+
+  return geometry;
 }
 
 // Natural leaf greens are the only green in the build: they live inside the 3D plant itself.

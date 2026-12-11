@@ -9,7 +9,7 @@ export function FaqAccordion({ items, defaultOpen = 0, className, idPrefix = "fa
   const reduce = useReducedMotion();
 
   return (
-    <div className={cn("border-t border-forest/15", className)}>
+    <div className={cn("glass-accordion border-t border-forest/15 px-1 sm:px-2", className)}>
       {items.map((faq, index) => {
         const isOpen = open === index;
         return (

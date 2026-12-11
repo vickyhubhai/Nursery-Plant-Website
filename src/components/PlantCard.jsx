@@ -6,10 +6,10 @@ export function PlantCard({ plant, index, priority = false, compact = false }) {
   return (
     <Link
       to={`/products/${plant.slug}`}
-      className="group block rounded-sm"
+      className="plant-card group block rounded-[18px]"
       aria-label={`View ${plant.name} details`}
     >
-      <div className="card-sheen relative overflow-hidden rounded-[3px] bg-sage-soft">
+      <div className="card-sheen relative overflow-hidden rounded-[18px] bg-sage-soft">
         <SmartImage
           src={plant.image}
           alt={plant.alt}
@@ -22,7 +22,7 @@ export function PlantCard({ plant, index, priority = false, compact = false }) {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-forest/45 via-transparent to-transparent opacity-65 transition-opacity duration-700 group-hover:opacity-85"
         />
-        <span className="absolute left-3.5 top-3.5 rounded-full border border-cream/35 bg-forest/25 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.14em] text-cream backdrop-blur-md">
+        <span className="glass-chip absolute left-3.5 top-3.5 rounded-full border border-cream/35 bg-forest/25 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.14em] text-cream">
           {plant.categoryLabel}
         </span>
         <span className="absolute right-3.5 top-3.5 flex h-9 w-9 translate-y-1 items-center justify-center rounded-full bg-ivory/95 text-forest opacity-0 shadow-sm transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100">
