@@ -16,7 +16,8 @@ import { Reveal } from "./Motion";
 
 /**
  * Module Owner: Laxman
- * Deep Forest Green footer with navigation, categories, services, verified contact/social links,
+ * Warm charcoal footer (distinct from the deep-forest sections above it)
+ * with navigation, categories, services, verified contact/social links,
  * database-backed newsletter form, legal links, and back-to-top action.
  */
 const explore = [
@@ -80,7 +81,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="glass-footer relative overflow-hidden bg-forest text-cream">
+    <footer className="glass-footer relative overflow-hidden border-t border-champagne/45 bg-charcoal text-cream">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-75"

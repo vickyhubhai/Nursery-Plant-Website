@@ -100,6 +100,12 @@ export function CtaBanner() {
           Grow something lasting
         </div>
       </div>
+      {/* Warm stone transition strip: keeps the dark CTA from visually
+          merging into the charcoal footer below it. */}
+      <div
+        aria-hidden="true"
+        className="h-2.5 bg-[linear-gradient(90deg,var(--color-beige),var(--color-taupe-soft),var(--color-beige))]"
+      />
     </section>
   );
 }

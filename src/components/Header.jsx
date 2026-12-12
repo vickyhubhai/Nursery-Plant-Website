@@ -157,6 +157,7 @@ export function Header() {
 
             <CtaButton
               to="/products"
+              size="compact"
               className="hidden shrink-0 sm:inline-flex"
               variant={useLightText ? "cream" : "forest"}
               ariaLabel="Explore plants"

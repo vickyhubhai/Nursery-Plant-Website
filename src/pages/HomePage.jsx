@@ -6,12 +6,13 @@ import { CtaBanner } from "@/components/CtaBanner";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { GalleryGrid } from "@/components/Gallery";
 import { Hero } from "@/components/Hero";
-import { ArrowUpRight, featureIcon, LeafIcon, QuoteMark } from "@/components/Icons";
+import { ArrowUpRight, LeafIcon, QuoteMark } from "@/components/Icons";
 import { Marquee } from "@/components/Marquee";
 import { MaskedLines, Reveal, SectionTag } from "@/components/Motion";
 import { PageMeta } from "@/components/PageMeta";
 import { PlantCard } from "@/components/PlantCard";
 import { SmartImage } from "@/components/SmartImage";
+import { WhyChooseUsSection } from "@/components/WhyChooseUsSection";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 import {
   botanicalCollections,
@@ -254,74 +255,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why highlights (Laxman) */}
-      <section aria-labelledby="home-why-heading" className="relative overflow-hidden bg-forest py-20 text-cream sm:py-24">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-32 -top-24 h-[420px] w-[420px] rounded-full border border-cream/[0.06]"
-        />
-        <div className="container-edge relative z-10">
-          <div className="grid gap-7 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-8">
-              <SectionTag index="02" light className="mb-5">
-                Why Choose Us
-              </SectionTag>
-              <MaskedLines
-                as="h2"
-                id="home-why-heading"
-                className="serif-display section-display max-w-[620px] text-cream"
-                lines={[
-                  <>A different kind</>,
-                  <>
-                    of plant <span className="italic-accent text-sage">studio.</span>
-                  </>,
-                ]}
-              />
-            </div>
-            <Reveal delay={0.12} className="lg:col-span-4 lg:pb-2">
-              <p className="body-copy body-copy-light max-w-[340px]">
-                Not here to fill a shelf — here to find the plant that belongs in your light, your
-                room and your routine.
-              </p>
-              <TextLink to="/why-choose-us" light className="mt-4">
-                More about our approach
-              </TextLink>
-            </Reveal>
-          </div>
-
-          <div className="mt-10 grid gap-px overflow-hidden rounded-sm bg-cream/14 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((feature, index) => {
-              const Icon = featureIcon(feature.icon);
-              return (
-                <Reveal key={feature.number} delay={0.06 * index} y={18} className="group relative bg-forest">
-                  <div className="flex h-full min-h-[214px] flex-col justify-between p-6 transition-colors duration-700 group-hover:bg-cream sm:min-h-[240px]">
-                    <div className="flex items-start justify-between">
-                      <span className="font-serif text-[10px] italic tracking-[0.15em] text-sage/65 transition-colors group-hover:text-botanical/60">
-                        {feature.number}
-                      </span>
-                      <Icon className="h-6 w-6 text-sage transition-colors duration-500 group-hover:text-botanical" />
-                    </div>
-                    <div className="mt-10">
-                      <h3 className="font-serif text-[1.4rem] leading-tight text-cream transition-colors duration-500 group-hover:text-forest">
-                        {feature.title}
-                      </h3>
-                      <p className="mt-2 text-[11.5px] leading-relaxed text-cream/55 transition-colors duration-500 group-hover:text-forest/60">
-                        {feature.copy}
-                      </p>
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-
-          <Reveal className="mt-8 flex justify-end">
-            <CtaButton to="/why-choose-us" variant="outline-light">
-              Discover what makes us different
-            </CtaButton>
-          </Reveal>
-        </div>
-      </section>
+      {/* Why highlights (Laxman) — scroll-driven card deck */}
+      <WhyChooseUsSection features={features} />
 
       {/* Featured plants (Laxman) */}
       <section aria-labelledby="home-plants-heading" className="relative overflow-hidden bg-ivory py-20 sm:py-24">
